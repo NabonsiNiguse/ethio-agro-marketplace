@@ -3,34 +3,27 @@
  * Do not edit manually.
  * Api
  * AgroEthiopia Direct Farmer-to-Buyer Marketplace API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
 
-/**
- * @summary Register a new user
- */
 export const registerBodyPasswordMin = 6;
 
 export const RegisterBody = zod.object({
   username: zod.string(),
   email: zod.string().email(),
   password: zod.string().min(registerBodyPasswordMin),
-  role: zod.enum(["farmer", "buyer"]),
+  role: zod.enum(["farmer", "buyer", "transporter"]),
   location: zod.string().optional(),
 });
 
-/**
- * @summary Login and get JWT tokens
- */
 export const LoginBody = zod.object({
   email: zod.string().email(),
   password: zod.string(),
@@ -41,7 +34,7 @@ export const LoginResponse = zod.object({
     id: zod.number(),
     username: zod.string(),
     email: zod.string(),
-    role: zod.enum(["farmer", "buyer"]),
+    role: zod.enum(["farmer", "buyer", "transporter"]),
     location: zod.string().nullish(),
     isVerified: zod.boolean(),
     createdAt: zod.coerce.date(),
@@ -50,9 +43,6 @@ export const LoginResponse = zod.object({
   refreshToken: zod.string(),
 });
 
-/**
- * @summary Logout and invalidate refresh token
- */
 export const LogoutBody = zod.object({
   refreshToken: zod.string(),
 });
@@ -61,9 +51,6 @@ export const LogoutResponse = zod.object({
   message: zod.string(),
 });
 
-/**
- * @summary Refresh access token
- */
 export const RefreshTokenBody = zod.object({
   refreshToken: zod.string(),
 });
@@ -73,22 +60,16 @@ export const RefreshTokenResponse = zod.object({
   refreshToken: zod.string(),
 });
 
-/**
- * @summary Get current authenticated user
- */
 export const GetCurrentUserResponse = zod.object({
   id: zod.number(),
   username: zod.string(),
   email: zod.string(),
-  role: zod.enum(["farmer", "buyer"]),
+  role: zod.enum(["farmer", "buyer", "transporter"]),
   location: zod.string().nullish(),
   isVerified: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
 
-/**
- * @summary List all products with optional search/filter
- */
 export const listProductsQueryPageDefault = 1;
 export const listProductsQueryLimitDefault = 12;
 
@@ -127,9 +108,6 @@ export const ListProductsResponse = zod.object({
   totalPages: zod.number(),
 });
 
-/**
- * @summary Create a new product (farmers only)
- */
 export const CreateProductBody = zod.object({
   name: zod.string(),
   category: zod.string(),
@@ -141,15 +119,9 @@ export const CreateProductBody = zod.object({
   imageUrl: zod.string().nullish(),
 });
 
-/**
- * @summary List all available product categories
- */
 export const ListCategoriesResponseItem = zod.string();
 export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem);
 
-/**
- * @summary Get marketplace statistics
- */
 export const GetProductStatsResponse = zod.object({
   totalProducts: zod.number(),
   totalFarmers: zod.number(),
@@ -181,9 +153,6 @@ export const GetProductStatsResponse = zod.object({
   ),
 });
 
-/**
- * @summary Get products owned by the current farmer
- */
 export const getMyProductsQueryPageDefault = 1;
 export const getMyProductsQueryLimitDefault = 12;
 
@@ -217,9 +186,6 @@ export const GetMyProductsResponse = zod.object({
   totalPages: zod.number(),
 });
 
-/**
- * @summary Get a single product by ID
- */
 export const GetProductParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -241,9 +207,6 @@ export const GetProductResponse = zod.object({
   updatedAt: zod.coerce.date(),
 });
 
-/**
- * @summary Update a product (owner farmer only)
- */
 export const UpdateProductParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -276,9 +239,451 @@ export const UpdateProductResponse = zod.object({
   updatedAt: zod.coerce.date(),
 });
 
-/**
- * @summary Delete a product (owner farmer only)
- */
 export const DeleteProductParams = zod.object({
   id: zod.coerce.number(),
+});
+
+/**
+ * @summary List the current user's chat rooms sorted by last activity
+ */
+export const ListChatRoomsResponseItem = zod.object({
+  id: zod.number(),
+  otherUser: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    role: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  lastMessage: zod
+    .union([
+      zod.object({
+        content: zod.string(),
+        senderId: zod.number(),
+        createdAt: zod.coerce.date(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+  unreadCount: zod.number(),
+  lastMessageAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListChatRoomsResponse = zod.array(ListChatRoomsResponseItem);
+
+/**
+ * @summary Start or resume a conversation with another user
+ */
+export const CreateOrGetChatRoomBody = zod.object({
+  otherUserId: zod.number(),
+});
+
+export const CreateOrGetChatRoomResponse = zod.object({
+  id: zod.number(),
+  otherUser: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    role: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  lastMessage: zod
+    .union([
+      zod.object({
+        content: zod.string(),
+        senderId: zod.number(),
+        createdAt: zod.coerce.date(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+  unreadCount: zod.number(),
+  lastMessageAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const GetMessagesParams = zod.object({
+  roomId: zod.coerce.number(),
+});
+
+export const getMessagesQueryPageDefault = 1;
+export const getMessagesQueryLimitDefault = 50;
+
+export const GetMessagesQueryParams = zod.object({
+  page: zod.coerce.number().default(getMessagesQueryPageDefault),
+  limit: zod.coerce.number().default(getMessagesQueryLimitDefault),
+});
+
+export const GetMessagesResponse = zod.object({
+  messages: zod.array(
+    zod.object({
+      id: zod.number(),
+      roomId: zod.number(),
+      senderId: zod.number(),
+      senderName: zod.string(),
+      senderRole: zod.string(),
+      content: zod.string(),
+      messageType: zod.enum(["text", "image", "file"]),
+      isRead: zod.boolean(),
+      readAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+  totalPages: zod.number(),
+});
+
+export const SendMessageParams = zod.object({
+  roomId: zod.coerce.number(),
+});
+
+export const sendMessageBodyMessageTypeDefault = `text`;
+
+export const SendMessageBody = zod.object({
+  content: zod.string(),
+  messageType: zod
+    .enum(["text", "image", "file"])
+    .default(sendMessageBodyMessageTypeDefault),
+});
+
+/**
+ * @summary Mark all messages in a room as read for the current user
+ */
+export const MarkMessagesReadParams = zod.object({
+  roomId: zod.coerce.number(),
+});
+
+export const MarkMessagesReadResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
+ * @summary Get total unread message count for the current user
+ */
+export const GetUnreadCountResponse = zod.object({
+  unreadCount: zod.number(),
+});
+
+/**
+ * @summary List orders filtered by the caller's role
+ */
+export const listOrdersQueryPageDefault = 1;
+export const listOrdersQueryLimitDefault = 20;
+
+export const ListOrdersQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+  page: zod.coerce.number().default(listOrdersQueryPageDefault),
+  limit: zod.coerce.number().default(listOrdersQueryLimitDefault),
+});
+
+export const ListOrdersResponse = zod.object({
+  orders: zod.array(
+    zod.object({
+      id: zod.number(),
+      buyerId: zod.number(),
+      farmerId: zod.number(),
+      productId: zod.number(),
+      quantity: zod.number(),
+      totalPrice: zod.number(),
+      status: zod.enum([
+        "pending",
+        "confirmed",
+        "assigned",
+        "in_transit",
+        "delivered",
+        "cancelled",
+      ]),
+      notes: zod.string().nullish(),
+      deliveryAddress: zod.string().nullish(),
+      buyer: zod.object({
+        id: zod.number(),
+        username: zod.string(),
+        location: zod.string().nullish(),
+      }),
+      farmer: zod.object({
+        id: zod.number(),
+        username: zod.string(),
+        location: zod.string().nullish(),
+      }),
+      product: zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        imageUrl: zod.string().nullish(),
+        unit: zod.string(),
+      }),
+      transporter: zod
+        .union([
+          zod.object({
+            id: zod.number(),
+            username: zod.string(),
+            location: zod.string().nullish(),
+          }),
+          zod.null(),
+        ])
+        .optional(),
+      transporterId: zod.number().nullish(),
+      pickedUpAt: zod.coerce.date().nullish(),
+      deliveredAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+  totalPages: zod.number(),
+});
+
+/**
+ * @summary Buyer places an order for a product
+ */
+export const CreateOrderBody = zod.object({
+  productId: zod.number(),
+  quantity: zod.number(),
+  notes: zod.string().optional(),
+  deliveryAddress: zod.string().optional(),
+});
+
+/**
+ * @summary Transporter's dashboard summary
+ */
+export const GetTransportDashboardResponse = zod.object({
+  totalAssigned: zod.number(),
+  inTransit: zod.number(),
+  delivered: zod.number(),
+  pending: zod.number(),
+  recentAssignments: zod.array(
+    zod.object({
+      id: zod.number(),
+      buyerId: zod.number(),
+      farmerId: zod.number(),
+      productId: zod.number(),
+      quantity: zod.number(),
+      totalPrice: zod.number(),
+      status: zod.enum([
+        "pending",
+        "confirmed",
+        "assigned",
+        "in_transit",
+        "delivered",
+        "cancelled",
+      ]),
+      notes: zod.string().nullish(),
+      deliveryAddress: zod.string().nullish(),
+      buyer: zod.object({
+        id: zod.number(),
+        username: zod.string(),
+        location: zod.string().nullish(),
+      }),
+      farmer: zod.object({
+        id: zod.number(),
+        username: zod.string(),
+        location: zod.string().nullish(),
+      }),
+      product: zod.object({
+        id: zod.number(),
+        name: zod.string(),
+        imageUrl: zod.string().nullish(),
+        unit: zod.string(),
+      }),
+      transporter: zod
+        .union([
+          zod.object({
+            id: zod.number(),
+            username: zod.string(),
+            location: zod.string().nullish(),
+          }),
+          zod.null(),
+        ])
+        .optional(),
+      transporterId: zod.number().nullish(),
+      pickedUpAt: zod.coerce.date().nullish(),
+      deliveredAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+export const GetOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetOrderResponse = zod.object({
+  id: zod.number(),
+  buyerId: zod.number(),
+  farmerId: zod.number(),
+  productId: zod.number(),
+  quantity: zod.number(),
+  totalPrice: zod.number(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "assigned",
+    "in_transit",
+    "delivered",
+    "cancelled",
+  ]),
+  notes: zod.string().nullish(),
+  deliveryAddress: zod.string().nullish(),
+  buyer: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  farmer: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  product: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    imageUrl: zod.string().nullish(),
+    unit: zod.string(),
+  }),
+  transporter: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        username: zod.string(),
+        location: zod.string().nullish(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+  transporterId: zod.number().nullish(),
+  pickedUpAt: zod.coerce.date().nullish(),
+  deliveredAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Assign a transporter to an order (farmer/admin)
+ */
+export const AssignTransporterParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AssignTransporterBody = zod.object({
+  transporterId: zod.number(),
+});
+
+export const AssignTransporterResponse = zod.object({
+  id: zod.number(),
+  buyerId: zod.number(),
+  farmerId: zod.number(),
+  productId: zod.number(),
+  quantity: zod.number(),
+  totalPrice: zod.number(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "assigned",
+    "in_transit",
+    "delivered",
+    "cancelled",
+  ]),
+  notes: zod.string().nullish(),
+  deliveryAddress: zod.string().nullish(),
+  buyer: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  farmer: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  product: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    imageUrl: zod.string().nullish(),
+    unit: zod.string(),
+  }),
+  transporter: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        username: zod.string(),
+        location: zod.string().nullish(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+  transporterId: zod.number().nullish(),
+  pickedUpAt: zod.coerce.date().nullish(),
+  deliveredAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update order/delivery status
+ */
+export const UpdateOrderStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateOrderStatusBody = zod.object({
+  status: zod.enum([
+    "confirmed",
+    "assigned",
+    "in_transit",
+    "delivered",
+    "cancelled",
+  ]),
+  notes: zod.string().optional(),
+});
+
+export const UpdateOrderStatusResponse = zod.object({
+  id: zod.number(),
+  buyerId: zod.number(),
+  farmerId: zod.number(),
+  productId: zod.number(),
+  quantity: zod.number(),
+  totalPrice: zod.number(),
+  status: zod.enum([
+    "pending",
+    "confirmed",
+    "assigned",
+    "in_transit",
+    "delivered",
+    "cancelled",
+  ]),
+  notes: zod.string().nullish(),
+  deliveryAddress: zod.string().nullish(),
+  buyer: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  farmer: zod.object({
+    id: zod.number(),
+    username: zod.string(),
+    location: zod.string().nullish(),
+  }),
+  product: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    imageUrl: zod.string().nullish(),
+    unit: zod.string(),
+  }),
+  transporter: zod
+    .union([
+      zod.object({
+        id: zod.number(),
+        username: zod.string(),
+        location: zod.string().nullish(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+  transporterId: zod.number().nullish(),
+  pickedUpAt: zod.coerce.date().nullish(),
+  deliveredAt: zod.coerce.date().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
 });

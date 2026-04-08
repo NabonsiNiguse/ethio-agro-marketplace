@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * AgroEthiopia Direct Farmer-to-Buyer Marketplace API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
@@ -11,4 +11,5 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 export const UserRole = {
   farmer: "farmer",
   buyer: "buyer",
+  transporter: "transporter",
 } as const;

@@ -3,26 +3,48 @@
  * Do not edit manually.
  * Api
  * AgroEthiopia Direct Farmer-to-Buyer Marketplace API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
+export * from "./assignTransporterBody";
 export * from "./authResponse";
 export * from "./categoryCount";
+export * from "./chatParticipant";
+export * from "./chatRoom";
+export * from "./createChatRoomBody";
+export * from "./createOrderBody";
 export * from "./createProductBody";
 export * from "./errorResponse";
+export * from "./getMessagesParams";
 export * from "./getMyProductsParams";
 export * from "./healthStatus";
+export * from "./lastMessage";
+export * from "./listOrdersParams";
 export * from "./listProductsParams";
 export * from "./loginBody";
 export * from "./logoutBody";
+export * from "./message";
+export * from "./messageListResponse";
+export * from "./messageMessageType";
 export * from "./messageResponse";
+export * from "./order";
+export * from "./orderListResponse";
+export * from "./orderProduct";
+export * from "./orderStatus";
+export * from "./orderUser";
 export * from "./product";
 export * from "./productListResponse";
 export * from "./productStats";
 export * from "./refreshTokenBody";
 export * from "./registerBody";
 export * from "./registerBodyRole";
+export * from "./sendMessageBody";
+export * from "./sendMessageBodyMessageType";
 export * from "./tokenResponse";
+export * from "./transportDashboard";
+export * from "./unreadCountResponse";
+export * from "./updateOrderStatusBody";
+export * from "./updateOrderStatusBodyStatus";
 export * from "./updateProductBody";
 export * from "./user";
 export * from "./userRole";

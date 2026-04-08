@@ -1,13 +1,21 @@
 import { Link, useLocation } from "wouter";
 import { useAuth, clearTokens } from "@/lib/auth";
-import { useLogout } from "@workspace/api-client-react";
+import { useLogout, useGetUnreadCount } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { LogOut, Home, User as UserIcon, LayoutDashboard, PlusCircle } from "lucide-react";
+import { LogOut, Home, LayoutDashboard, PlusCircle, ShoppingBag, MessageSquare, Truck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [location, setLocation] = useLocation();
   const logoutMutation = useLogout();
+
+  const { data: unreadData } = useGetUnreadCount({
+    query: {
+      enabled: !!user,
+      refetchInterval: 30000, // Poll every 30s
+    }
+  });
 
   const handleLogout = () => {
     const refreshToken = localStorage.getItem("refresh_token") || "";
@@ -44,17 +52,44 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       <LayoutDashboard className="h-4 w-4" />
                       Dashboard
                     </Link>
-                    <Link href="/farmer/products/new" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2">
+                    <Link href="/farmer/orders" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2">
+                      <ShoppingBag className="h-4 w-4" />
+                      Orders
+                    </Link>
+                    <Link href="/farmer/products/new" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2 hidden md:flex">
                       <PlusCircle className="h-4 w-4" />
                       New Listing
                     </Link>
                   </>
+                ) : user.role === "transporter" ? (
+                  <>
+                    <Link href="/transporter/dashboard" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2">
+                      <Truck className="h-4 w-4" />
+                      My Deliveries
+                    </Link>
+                  </>
                 ) : (
-                  <Link href="/buyer/dashboard" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2">
-                    <LayoutDashboard className="h-4 w-4" />
-                    Dashboard
-                  </Link>
+                  <>
+                    <Link href="/buyer/dashboard" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2">
+                      <LayoutDashboard className="h-4 w-4" />
+                      Dashboard
+                    </Link>
+                    <Link href="/orders" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2">
+                      <ShoppingBag className="h-4 w-4" />
+                      Orders
+                    </Link>
+                  </>
                 )}
+
+                <Link href="/chat" className="text-sm font-medium transition-colors hover:text-primary flex items-center gap-2 relative">
+                  <MessageSquare className="h-4 w-4" />
+                  Messages
+                  {unreadData?.unreadCount ? (
+                    <Badge className="absolute -top-2 -right-3 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-red-500 hover:bg-red-500">
+                      {unreadData.unreadCount}
+                    </Badge>
+                  ) : null}
+                </Link>
                 
                 <div className="flex items-center gap-4 ml-4 pl-4 border-l">
                   <div className="flex items-center gap-2">

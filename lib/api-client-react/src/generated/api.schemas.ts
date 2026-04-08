@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * AgroEthiopia Direct Farmer-to-Buyer Marketplace API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -23,6 +23,7 @@ export type RegisterBodyRole =
 export const RegisterBodyRole = {
   farmer: "farmer",
   buyer: "buyer",
+  transporter: "transporter",
 } as const;
 
 export interface RegisterBody {
@@ -52,6 +53,7 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 export const UserRole = {
   farmer: "farmer",
   buyer: "buyer",
+  transporter: "transporter",
 } as const;
 
 export interface User {
@@ -141,6 +143,178 @@ export interface ProductStats {
   recentProducts: Product[];
 }
 
+export interface ChatParticipant {
+  id: number;
+  username: string;
+  role: string;
+  /** @nullable */
+  location?: string | null;
+}
+
+export interface LastMessage {
+  content: string;
+  senderId: number;
+  createdAt: string;
+}
+
+export interface ChatRoom {
+  id: number;
+  otherUser: ChatParticipant;
+  lastMessage?: LastMessage | null;
+  unreadCount: number;
+  /** @nullable */
+  lastMessageAt?: string | null;
+  createdAt: string;
+}
+
+export interface CreateChatRoomBody {
+  otherUserId: number;
+}
+
+export type MessageMessageType =
+  (typeof MessageMessageType)[keyof typeof MessageMessageType];
+
+export const MessageMessageType = {
+  text: "text",
+  image: "image",
+  file: "file",
+} as const;
+
+export interface Message {
+  id: number;
+  roomId: number;
+  senderId: number;
+  senderName: string;
+  senderRole: string;
+  content: string;
+  messageType: MessageMessageType;
+  isRead: boolean;
+  /** @nullable */
+  readAt?: string | null;
+  createdAt: string;
+}
+
+export interface MessageListResponse {
+  messages: Message[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export type SendMessageBodyMessageType =
+  (typeof SendMessageBodyMessageType)[keyof typeof SendMessageBodyMessageType];
+
+export const SendMessageBodyMessageType = {
+  text: "text",
+  image: "image",
+  file: "file",
+} as const;
+
+export interface SendMessageBody {
+  content: string;
+  messageType?: SendMessageBodyMessageType;
+}
+
+export interface UnreadCountResponse {
+  unreadCount: number;
+}
+
+export interface OrderProduct {
+  id: number;
+  name: string;
+  /** @nullable */
+  imageUrl?: string | null;
+  unit: string;
+}
+
+export interface OrderUser {
+  id: number;
+  username: string;
+  /** @nullable */
+  location?: string | null;
+}
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
+
+export const OrderStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  assigned: "assigned",
+  in_transit: "in_transit",
+  delivered: "delivered",
+  cancelled: "cancelled",
+} as const;
+
+export interface Order {
+  id: number;
+  buyerId: number;
+  farmerId: number;
+  productId: number;
+  quantity: number;
+  totalPrice: number;
+  status: OrderStatus;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  deliveryAddress?: string | null;
+  buyer: OrderUser;
+  farmer: OrderUser;
+  product: OrderProduct;
+  transporter?: OrderUser | null;
+  /** @nullable */
+  transporterId?: number | null;
+  /** @nullable */
+  pickedUpAt?: string | null;
+  /** @nullable */
+  deliveredAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrderListResponse {
+  orders: Order[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface CreateOrderBody {
+  productId: number;
+  quantity: number;
+  notes?: string;
+  deliveryAddress?: string;
+}
+
+export interface AssignTransporterBody {
+  transporterId: number;
+}
+
+export type UpdateOrderStatusBodyStatus =
+  (typeof UpdateOrderStatusBodyStatus)[keyof typeof UpdateOrderStatusBodyStatus];
+
+export const UpdateOrderStatusBodyStatus = {
+  confirmed: "confirmed",
+  assigned: "assigned",
+  in_transit: "in_transit",
+  delivered: "delivered",
+  cancelled: "cancelled",
+} as const;
+
+export interface UpdateOrderStatusBody {
+  status: UpdateOrderStatusBodyStatus;
+  notes?: string;
+}
+
+export interface TransportDashboard {
+  totalAssigned: number;
+  inTransit: number;
+  delivered: number;
+  pending: number;
+  recentAssignments: Order[];
+}
+
 export type ListProductsParams = {
   search?: string;
   category?: string;
@@ -152,6 +326,17 @@ export type ListProductsParams = {
 };
 
 export type GetMyProductsParams = {
+  page?: number;
+  limit?: number;
+};
+
+export type GetMessagesParams = {
+  page?: number;
+  limit?: number;
+};
+
+export type ListOrdersParams = {
+  status?: string;
   page?: number;
   limit?: number;
 };

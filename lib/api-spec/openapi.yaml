@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: AgroEthiopia Direct Farmer-to-Buyer Marketplace API
 servers:
   - url: /api
@@ -14,15 +14,16 @@ tags:
     description: Authentication operations
   - name: products
     description: Product operations
-  - name: users
-    description: User profile operations
+  - name: chat
+    description: Messaging operations
+  - name: orders
+    description: Order and delivery operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -35,7 +36,6 @@ paths:
     post:
       operationId: register
       tags: [auth]
-      summary: Register a new user
       requestBody:
         required: true
         content:
@@ -44,7 +44,7 @@ paths:
               $ref: "#/components/schemas/RegisterBody"
       responses:
         "201":
-          description: User registered successfully
+          description: User registered
           content:
             application/json:
               schema:
@@ -66,7 +66,6 @@ paths:
     post:
       operationId: login
       tags: [auth]
-      summary: Login and get JWT tokens
       requestBody:
         required: true
         content:
@@ -75,7 +74,7 @@ paths:
               $ref: "#/components/schemas/LoginBody"
       responses:
         "200":
-          description: Logged in successfully
+          description: Logged in
           content:
             application/json:
               schema:
@@ -91,7 +90,6 @@ paths:
     post:
       operationId: logout
       tags: [auth]
-      summary: Logout and invalidate refresh token
       requestBody:
         required: true
         content:
@@ -100,7 +98,7 @@ paths:
               $ref: "#/components/schemas/LogoutBody"
       responses:
         "200":
-          description: Logged out successfully
+          description: Logged out
           content:
             application/json:
               schema:
@@ -110,7 +108,6 @@ paths:
     post:
       operationId: refreshToken
       tags: [auth]
-      summary: Refresh access token
       requestBody:
         required: true
         content:
@@ -119,13 +116,13 @@ paths:
               $ref: "#/components/schemas/RefreshTokenBody"
       responses:
         "200":
-          description: Token refreshed successfully
+          description: Token refreshed
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
         "401":
-          description: Invalid or expired refresh token
+          description: Invalid refresh token
           content:
             application/json:
               schema:
@@ -135,7 +132,6 @@ paths:
     get:
       operationId: getCurrentUser
       tags: [auth]
-      summary: Get current authenticated user
       security:
         - bearerAuth: []
       responses:
@@ -156,7 +152,6 @@ paths:
     get:
       operationId: listProducts
       tags: [products]
-      summary: List all products with optional search/filter
       parameters:
         - name: search
           in: query
@@ -195,11 +190,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProductListResponse"
-
     post:
       operationId: createProduct
       tags: [products]
-      summary: Create a new product (farmers only)
       security:
         - bearerAuth: []
       requestBody:
@@ -210,7 +203,7 @@ paths:
               $ref: "#/components/schemas/CreateProductBody"
       responses:
         "201":
-          description: Product created successfully
+          description: Product created
           content:
             application/json:
               schema:
@@ -222,7 +215,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "403":
-          description: Only farmers can create products
+          description: Farmers only
           content:
             application/json:
               schema:
@@ -232,7 +225,6 @@ paths:
     get:
       operationId: listCategories
       tags: [products]
-      summary: List all available product categories
       responses:
         "200":
           description: List of categories
@@ -247,7 +239,6 @@ paths:
     get:
       operationId: getProductStats
       tags: [products]
-      summary: Get marketplace statistics
       responses:
         "200":
           description: Marketplace statistics
@@ -260,7 +251,6 @@ paths:
     get:
       operationId: getMyProducts
       tags: [products]
-      summary: Get products owned by the current farmer
       security:
         - bearerAuth: []
       parameters:
@@ -282,7 +272,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProductListResponse"
         "403":
-          description: Only farmers can view their own products
+          description: Farmers only
           content:
             application/json:
               schema:
@@ -292,7 +282,6 @@ paths:
     get:
       operationId: getProduct
       tags: [products]
-      summary: Get a single product by ID
       parameters:
         - name: id
           in: path
@@ -307,16 +296,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/Product"
         "404":
-          description: Product not found
+          description: Not found
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
     patch:
       operationId: updateProduct
       tags: [products]
-      summary: Update a product (owner farmer only)
       security:
         - bearerAuth: []
       parameters:
@@ -333,28 +320,26 @@ paths:
               $ref: "#/components/schemas/UpdateProductBody"
       responses:
         "200":
-          description: Product updated successfully
+          description: Product updated
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Product"
         "403":
-          description: Not authorized to update this product
+          description: Not authorized
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Product not found
+          description: Not found
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
     delete:
       operationId: deleteProduct
       tags: [products]
-      summary: Delete a product (owner farmer only)
       security:
         - bearerAuth: []
       parameters:
@@ -365,15 +350,355 @@ paths:
             type: integer
       responses:
         "204":
-          description: Product deleted successfully
+          description: Deleted
         "403":
-          description: Not authorized to delete this product
+          description: Not authorized
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
-          description: Product not found
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── CHAT ────────────────────────────────────────────────────────────────────
+
+  /chat/rooms:
+    get:
+      operationId: listChatRooms
+      tags: [chat]
+      security:
+        - bearerAuth: []
+      summary: List the current user's chat rooms sorted by last activity
+      responses:
+        "200":
+          description: List of chat rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatRoom"
+    post:
+      operationId: createOrGetChatRoom
+      tags: [chat]
+      security:
+        - bearerAuth: []
+      summary: Start or resume a conversation with another user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChatRoomBody"
+      responses:
+        "200":
+          description: Chat room (existing or new)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatRoom"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/rooms/{roomId}/messages:
+    get:
+      operationId: getMessages
+      tags: [chat]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Message history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageListResponse"
+        "403":
+          description: Not a member of this room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "403":
+          description: Not a member of this room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/rooms/{roomId}/read:
+    post:
+      operationId: markMessagesRead
+      tags: [chat]
+      security:
+        - bearerAuth: []
+      summary: Mark all messages in a room as read for the current user
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /chat/unread-count:
+    get:
+      operationId: getUnreadCount
+      tags: [chat]
+      security:
+        - bearerAuth: []
+      summary: Get total unread message count for the current user
+      responses:
+        "200":
+          description: Unread count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnreadCountResponse"
+
+  # ─── ORDERS & DELIVERY ───────────────────────────────────────────────────────
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      summary: List orders filtered by the caller's role
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderListResponse"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      summary: Buyer places an order for a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderBody"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Validation or stock error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Buyers only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders/transport/dashboard:
+    get:
+      operationId: getTransportDashboard
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      summary: Transporter's dashboard summary
+      responses:
+        "200":
+          description: Transporter dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransportDashboard"
+        "403":
+          description: Transporters only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "403":
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders/{id}/assign:
+    post:
+      operationId: assignTransporter
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      summary: Assign a transporter to an order (farmer/admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignTransporterBody"
+      responses:
+        "200":
+          description: Transporter assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Invalid or duplicate assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders/{id}/status:
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      summary: Update order/delivery status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderStatusBody"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Invalid status transition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
           content:
             application/json:
               schema:
@@ -392,24 +717,21 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
-      required:
-        - error
+      required: [error]
 
     MessageResponse:
       type: object
       properties:
         message:
           type: string
-      required:
-        - message
+      required: [message]
 
     RegisterBody:
       type: object
@@ -424,14 +746,10 @@ components:
           minLength: 6
         role:
           type: string
-          enum: [farmer, buyer]
+          enum: [farmer, buyer, transporter]
         location:
           type: string
-      required:
-        - username
-        - email
-        - password
-        - role
+      required: [username, email, password, role]
 
     LoginBody:
       type: object
@@ -441,25 +759,21 @@ components:
           format: email
         password:
           type: string
-      required:
-        - email
-        - password
+      required: [email, password]
 
     LogoutBody:
       type: object
       properties:
         refreshToken:
           type: string
-      required:
-        - refreshToken
+      required: [refreshToken]
 
     RefreshTokenBody:
       type: object
       properties:
         refreshToken:
           type: string
-      required:
-        - refreshToken
+      required: [refreshToken]
 
     User:
       type: object
@@ -472,7 +786,7 @@ components:
           type: string
         role:
           type: string
-          enum: [farmer, buyer]
+          enum: [farmer, buyer, transporter]
         location:
           type: ["string", "null"]
         isVerified:
@@ -480,13 +794,7 @@ components:
         createdAt:
           type: string
           format: date-time
-      required:
-        - id
-        - username
-        - email
-        - role
-        - isVerified
-        - createdAt
+      required: [id, username, email, role, isVerified, createdAt]
 
     TokenResponse:
       type: object
@@ -495,9 +803,7 @@ components:
           type: string
         refreshToken:
           type: string
-      required:
-        - accessToken
-        - refreshToken
+      required: [accessToken, refreshToken]
 
     AuthResponse:
       type: object
@@ -508,10 +814,7 @@ components:
           type: string
         refreshToken:
           type: string
-      required:
-        - user
-        - accessToken
-        - refreshToken
+      required: [user, accessToken, refreshToken]
 
     Product:
       type: object
@@ -546,19 +849,7 @@ components:
         updatedAt:
           type: string
           format: date-time
-      required:
-        - id
-        - farmerId
-        - farmerName
-        - name
-        - category
-        - price
-        - quantity
-        - unit
-        - description
-        - location
-        - createdAt
-        - updatedAt
+      required: [id, farmerId, farmerName, name, category, price, quantity, unit, description, location, createdAt, updatedAt]
 
     ProductListResponse:
       type: object
@@ -575,12 +866,7 @@ components:
           type: integer
         totalPages:
           type: integer
-      required:
-        - products
-        - total
-        - page
-        - limit
-        - totalPages
+      required: [products, total, page, limit, totalPages]
 
     CreateProductBody:
       type: object
@@ -601,14 +887,7 @@ components:
           type: string
         imageUrl:
           type: ["string", "null"]
-      required:
-        - name
-        - category
-        - price
-        - quantity
-        - unit
-        - description
-        - location
+      required: [name, category, price, quantity, unit, description, location]
 
     UpdateProductBody:
       type: object
@@ -649,13 +928,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Product"
-      required:
-        - totalProducts
-        - totalFarmers
-        - totalCategories
-        - avgPrice
-        - categoryBreakdown
-        - recentProducts
+      required: [totalProducts, totalFarmers, totalCategories, avgPrice, categoryBreakdown, recentProducts]
 
     CategoryCount:
       type: object
@@ -664,6 +937,260 @@ components:
           type: string
         count:
           type: integer
-      required:
-        - category
-        - count
+      required: [category, count]
+
+    # ─── CHAT SCHEMAS ─────────────────────────────────────────────────────────
+
+    ChatParticipant:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+        location:
+          type: ["string", "null"]
+      required: [id, username, role]
+
+    LastMessage:
+      type: object
+      properties:
+        content:
+          type: string
+        senderId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [content, senderId, createdAt]
+
+    ChatRoom:
+      type: object
+      properties:
+        id:
+          type: integer
+        otherUser:
+          $ref: "#/components/schemas/ChatParticipant"
+        lastMessage:
+          oneOf:
+            - $ref: "#/components/schemas/LastMessage"
+            - type: "null"
+        unreadCount:
+          type: integer
+        lastMessageAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, otherUser, unreadCount, createdAt]
+
+    CreateChatRoomBody:
+      type: object
+      properties:
+        otherUserId:
+          type: integer
+      required: [otherUserId]
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        senderRole:
+          type: string
+        content:
+          type: string
+        messageType:
+          type: string
+          enum: [text, image, file]
+        isRead:
+          type: boolean
+        readAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, roomId, senderId, senderName, senderRole, content, messageType, isRead, createdAt]
+
+    MessageListResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [messages, total, page, limit, totalPages]
+
+    SendMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+        messageType:
+          type: string
+          enum: [text, image, file]
+          default: text
+      required: [content]
+
+    UnreadCountResponse:
+      type: object
+      properties:
+        unreadCount:
+          type: integer
+      required: [unreadCount]
+
+    # ─── ORDER / DELIVERY SCHEMAS ─────────────────────────────────────────────
+
+    OrderProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        unit:
+          type: string
+      required: [id, name, unit]
+
+    OrderUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        location:
+          type: ["string", "null"]
+      required: [id, username]
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        buyerId:
+          type: integer
+        farmerId:
+          type: integer
+        productId:
+          type: integer
+        quantity:
+          type: number
+        totalPrice:
+          type: number
+        status:
+          type: string
+          enum: [pending, confirmed, assigned, in_transit, delivered, cancelled]
+        notes:
+          type: ["string", "null"]
+        deliveryAddress:
+          type: ["string", "null"]
+        buyer:
+          $ref: "#/components/schemas/OrderUser"
+        farmer:
+          $ref: "#/components/schemas/OrderUser"
+        product:
+          $ref: "#/components/schemas/OrderProduct"
+        transporter:
+          oneOf:
+            - $ref: "#/components/schemas/OrderUser"
+            - type: "null"
+        transporterId:
+          type: ["integer", "null"]
+        pickedUpAt:
+          type: ["string", "null"]
+          format: date-time
+        deliveredAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, buyerId, farmerId, productId, quantity, totalPrice, status, buyer, farmer, product, createdAt, updatedAt]
+
+    OrderListResponse:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [orders, total, page, limit, totalPages]
+
+    CreateOrderBody:
+      type: object
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: number
+        notes:
+          type: string
+        deliveryAddress:
+          type: string
+      required: [productId, quantity]
+
+    AssignTransporterBody:
+      type: object
+      properties:
+        transporterId:
+          type: integer
+      required: [transporterId]
+
+    UpdateOrderStatusBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [confirmed, assigned, in_transit, delivered, cancelled]
+        notes:
+          type: string
+      required: [status]
+
+    TransportDashboard:
+      type: object
+      properties:
+        totalAssigned:
+          type: integer
+        inTransit:
+          type: integer
+        delivered:
+          type: integer
+        pending:
+          type: integer
+        recentAssignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+      required: [totalAssigned, inTransit, delivered, pending, recentAssignments]

@@ -1,17 +1,29 @@
-import { useRoute, Link } from "wouter";
-import { useGetProduct } from "@workspace/api-client-react";
+import { useState } from "react";
+import { useRoute, Link, useLocation } from "wouter";
+import { useGetProduct, useCreateOrder, useCreateOrGetChatRoom } from "@workspace/api-client-react";
 import { getGetProductQueryKey } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Store, Leaf, Calendar, ArrowLeft, PhoneCall } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { MapPin, Store, Leaf, Calendar, ArrowLeft, MessageSquare, ShoppingCart, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import { useAuth } from "@/lib/auth";
+import { toast } from "sonner";
 
 export default function ProductDetail() {
   const [, params] = useRoute("/products/:id");
+  const [, setLocation] = useLocation();
   const id = params?.id ? parseInt(params.id, 10) : 0;
+  const { user } = useAuth();
+
+  const [isOrderOpen, setIsOrderOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [notes, setNotes] = useState("");
 
   const { data: product, isLoading, isError } = useGetProduct(id, {
     query: {
@@ -19,6 +31,38 @@ export default function ProductDetail() {
       queryKey: getGetProductQueryKey(id)
     }
   });
+
+  const createOrder = useCreateOrder();
+  const createChat = useCreateOrGetChatRoom();
+
+  const handlePlaceOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!product || quantity < 1 || quantity > product.quantity) return;
+
+    createOrder.mutate({
+      data: {
+        productId: product.id,
+        quantity,
+        deliveryAddress: deliveryAddress || undefined,
+        notes: notes || undefined
+      }
+    }, {
+      onSuccess: (order) => {
+        toast.success("Order placed successfully");
+        setIsOrderOpen(false);
+        setLocation(`/orders/${order.id}`);
+      }
+    });
+  };
+
+  const handleMessageFarmer = () => {
+    if (!product) return;
+    createChat.mutate({ data: { otherUserId: product.farmerId } }, {
+      onSuccess: (room) => {
+        setLocation(`/chat/${room.id}`);
+      }
+    });
+  };
 
   if (isLoading) {
     return (
@@ -52,6 +96,8 @@ export default function ProductDetail() {
       </Layout>
     );
   }
+
+  const isBuyer = user?.role === "buyer";
 
   return (
     <Layout>
@@ -141,10 +187,84 @@ export default function ProductDetail() {
               </CardContent>
             </Card>
 
-            <Button className="w-full h-14 text-lg gap-2 shadow-md">
-              <PhoneCall className="h-5 w-5" />
-              Contact Farmer
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-4">
+              {isBuyer ? (
+                <>
+                  <Dialog open={isOrderOpen} onOpenChange={setIsOrderOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="flex-1 h-14 text-lg gap-2 shadow-md">
+                        <ShoppingCart className="h-5 w-5" />
+                        Place Order
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Order {product.name}</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handlePlaceOrder} className="space-y-4 pt-4">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Quantity ({product.unit})</label>
+                          <Input 
+                            type="number" 
+                            min={1} 
+                            max={product.quantity} 
+                            value={quantity} 
+                            onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Delivery Address</label>
+                          <Input 
+                            value={deliveryAddress} 
+                            onChange={(e) => setDeliveryAddress(e.target.value)}
+                            placeholder="Enter full address for delivery"
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Notes for Farmer (Optional)</label>
+                          <Input 
+                            value={notes} 
+                            onChange={(e) => setNotes(e.target.value)}
+                            placeholder="Any special instructions..."
+                          />
+                        </div>
+                        <div className="pt-4 border-t flex justify-between items-center font-semibold text-lg">
+                          <span>Total:</span>
+                          <span className="text-primary">{(product.price * quantity).toLocaleString()} ETB</span>
+                        </div>
+                        <DialogFooter className="pt-4">
+                          <Button type="button" variant="outline" onClick={() => setIsOrderOpen(false)}>Cancel</Button>
+                          <Button type="submit" disabled={createOrder.isPending}>
+                            {createOrder.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm Order"}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+
+                  <Button 
+                    variant="outline" 
+                    className="flex-1 h-14 text-lg gap-2"
+                    onClick={handleMessageFarmer}
+                    disabled={createChat.isPending}
+                  >
+                    <MessageSquare className="h-5 w-5" />
+                    Message Farmer
+                  </Button>
+                </>
+              ) : (
+                <Button 
+                  className="w-full h-14 text-lg gap-2 shadow-md"
+                  onClick={handleMessageFarmer}
+                  disabled={createChat.isPending || user?.id === product.farmerId}
+                >
+                  <MessageSquare className="h-5 w-5" />
+                  {user?.id === product.farmerId ? "Your Product" : "Message Farmer"}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

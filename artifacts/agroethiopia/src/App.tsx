@@ -10,7 +10,13 @@ import Home from "@/pages/home";
 import ProductDetail from "@/pages/product-detail";
 import FarmerDashboard from "@/pages/farmer-dashboard";
 import FarmerProductForm from "@/pages/farmer-product-form";
+import FarmerOrders from "@/pages/farmer-orders";
 import BuyerDashboard from "@/pages/buyer-dashboard";
+import BuyerOrders from "@/pages/buyer-orders";
+import OrderDetail from "@/pages/order-detail";
+import TransporterDashboard from "@/pages/transporter-dashboard";
+import ChatList from "@/pages/chat-list";
+import ChatDetail from "@/pages/chat-detail";
 
 const queryClient = new QueryClient();
 
@@ -25,8 +31,16 @@ function Router() {
       <Route path="/farmer/dashboard" component={FarmerDashboard} />
       <Route path="/farmer/products/new" component={FarmerProductForm} />
       <Route path="/farmer/products/:id/edit" component={FarmerProductForm} />
+      <Route path="/farmer/orders" component={FarmerOrders} />
       
       <Route path="/buyer/dashboard" component={BuyerDashboard} />
+      <Route path="/orders" component={BuyerOrders} />
+      <Route path="/orders/:id" component={OrderDetail} />
+
+      <Route path="/transporter/dashboard" component={TransporterDashboard} />
+
+      <Route path="/chat" component={ChatList} />
+      <Route path="/chat/:id" component={ChatDetail} />
       
       <Route component={NotFound} />
     </Switch>

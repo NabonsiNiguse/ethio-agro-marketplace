@@ -13,7 +13,7 @@ export const usersTable = pgTable("users", {
   username: text("username").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  role: text("role", { enum: ["farmer", "buyer"] })
+  role: text("role", { enum: ["farmer", "buyer", "transporter"] })
     .notNull()
     .default("buyer"),
   location: text("location"),

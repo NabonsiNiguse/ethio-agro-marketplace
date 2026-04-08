@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * AgroEthiopia Direct Farmer-to-Buyer Marketplace API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -17,21 +17,35 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AssignTransporterBody,
   AuthResponse,
+  ChatRoom,
+  CreateChatRoomBody,
+  CreateOrderBody,
   CreateProductBody,
   ErrorResponse,
+  GetMessagesParams,
   GetMyProductsParams,
   HealthStatus,
+  ListOrdersParams,
   ListProductsParams,
   LoginBody,
   LogoutBody,
+  Message,
+  MessageListResponse,
   MessageResponse,
+  Order,
+  OrderListResponse,
   Product,
   ProductListResponse,
   ProductStats,
   RefreshTokenBody,
   RegisterBody,
+  SendMessageBody,
   TokenResponse,
+  TransportDashboard,
+  UnreadCountResponse,
+  UpdateOrderStatusBody,
   UpdateProductBody,
   User,
 } from "./api.schemas";
@@ -46,7 +60,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -121,9 +134,6 @@ export function useHealthCheck<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Register a new user
- */
 export const getRegisterUrl = () => {
   return `/api/auth/register`;
 };
@@ -184,9 +194,6 @@ export type RegisterMutationResult = NonNullable<
 export type RegisterMutationBody = BodyType<RegisterBody>;
 export type RegisterMutationError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Register a new user
- */
 export const useRegister = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
@@ -207,9 +214,6 @@ export const useRegister = <
   return useMutation(getRegisterMutationOptions(options));
 };
 
-/**
- * @summary Login and get JWT tokens
- */
 export const getLoginUrl = () => {
   return `/api/auth/login`;
 };
@@ -270,9 +274,6 @@ export type LoginMutationResult = NonNullable<
 export type LoginMutationBody = BodyType<LoginBody>;
 export type LoginMutationError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Login and get JWT tokens
- */
 export const useLogin = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
@@ -293,9 +294,6 @@ export const useLogin = <
   return useMutation(getLoginMutationOptions(options));
 };
 
-/**
- * @summary Logout and invalidate refresh token
- */
 export const getLogoutUrl = () => {
   return `/api/auth/logout`;
 };
@@ -356,9 +354,6 @@ export type LogoutMutationResult = NonNullable<
 export type LogoutMutationBody = BodyType<LogoutBody>;
 export type LogoutMutationError = ErrorType<unknown>;
 
-/**
- * @summary Logout and invalidate refresh token
- */
 export const useLogout = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -379,9 +374,6 @@ export const useLogout = <
   return useMutation(getLogoutMutationOptions(options));
 };
 
-/**
- * @summary Refresh access token
- */
 export const getRefreshTokenUrl = () => {
   return `/api/auth/refresh`;
 };
@@ -442,9 +434,6 @@ export type RefreshTokenMutationResult = NonNullable<
 export type RefreshTokenMutationBody = BodyType<RefreshTokenBody>;
 export type RefreshTokenMutationError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Refresh access token
- */
 export const useRefreshToken = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
@@ -465,9 +454,6 @@ export const useRefreshToken = <
   return useMutation(getRefreshTokenMutationOptions(options));
 };
 
-/**
- * @summary Get current authenticated user
- */
 export const getGetCurrentUserUrl = () => {
   return `/api/auth/me`;
 };
@@ -514,10 +500,6 @@ export type GetCurrentUserQueryResult = NonNullable<
 >;
 export type GetCurrentUserQueryError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Get current authenticated user
- */
-
 export function useGetCurrentUser<
   TData = Awaited<ReturnType<typeof getCurrentUser>>,
   TError = ErrorType<ErrorResponse>,
@@ -538,9 +520,6 @@ export function useGetCurrentUser<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary List all products with optional search/filter
- */
 export const getListProductsUrl = (params?: ListProductsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -605,10 +584,6 @@ export type ListProductsQueryResult = NonNullable<
 >;
 export type ListProductsQueryError = ErrorType<unknown>;
 
-/**
- * @summary List all products with optional search/filter
- */
-
 export function useListProducts<
   TData = Awaited<ReturnType<typeof listProducts>>,
   TError = ErrorType<unknown>,
@@ -632,9 +607,6 @@ export function useListProducts<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a new product (farmers only)
- */
 export const getCreateProductUrl = () => {
   return `/api/products`;
 };
@@ -695,9 +667,6 @@ export type CreateProductMutationResult = NonNullable<
 export type CreateProductMutationBody = BodyType<CreateProductBody>;
 export type CreateProductMutationError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Create a new product (farmers only)
- */
 export const useCreateProduct = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
@@ -718,9 +687,6 @@ export const useCreateProduct = <
   return useMutation(getCreateProductMutationOptions(options));
 };
 
-/**
- * @summary List all available product categories
- */
 export const getListCategoriesUrl = () => {
   return `/api/products/categories`;
 };
@@ -769,10 +735,6 @@ export type ListCategoriesQueryResult = NonNullable<
 >;
 export type ListCategoriesQueryError = ErrorType<unknown>;
 
-/**
- * @summary List all available product categories
- */
-
 export function useListCategories<
   TData = Awaited<ReturnType<typeof listCategories>>,
   TError = ErrorType<unknown>,
@@ -793,9 +755,6 @@ export function useListCategories<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Get marketplace statistics
- */
 export const getGetProductStatsUrl = () => {
   return `/api/products/stats`;
 };
@@ -844,10 +803,6 @@ export type GetProductStatsQueryResult = NonNullable<
 >;
 export type GetProductStatsQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get marketplace statistics
- */
-
 export function useGetProductStats<
   TData = Awaited<ReturnType<typeof getProductStats>>,
   TError = ErrorType<unknown>,
@@ -868,9 +823,6 @@ export function useGetProductStats<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Get products owned by the current farmer
- */
 export const getGetMyProductsUrl = (params?: GetMyProductsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -935,10 +887,6 @@ export type GetMyProductsQueryResult = NonNullable<
 >;
 export type GetMyProductsQueryError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Get products owned by the current farmer
- */
-
 export function useGetMyProducts<
   TData = Awaited<ReturnType<typeof getMyProducts>>,
   TError = ErrorType<ErrorResponse>,
@@ -962,9 +910,6 @@ export function useGetMyProducts<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Get a single product by ID
- */
 export const getGetProductUrl = (id: number) => {
   return `/api/products/${id}`;
 };
@@ -1022,10 +967,6 @@ export type GetProductQueryResult = NonNullable<
 >;
 export type GetProductQueryError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Get a single product by ID
- */
-
 export function useGetProduct<
   TData = Awaited<ReturnType<typeof getProduct>>,
   TError = ErrorType<ErrorResponse>,
@@ -1049,9 +990,6 @@ export function useGetProduct<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update a product (owner farmer only)
- */
 export const getUpdateProductUrl = (id: number) => {
   return `/api/products/${id}`;
 };
@@ -1113,9 +1051,6 @@ export type UpdateProductMutationResult = NonNullable<
 export type UpdateProductMutationBody = BodyType<UpdateProductBody>;
 export type UpdateProductMutationError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Update a product (owner farmer only)
- */
 export const useUpdateProduct = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
@@ -1136,9 +1071,6 @@ export const useUpdateProduct = <
   return useMutation(getUpdateProductMutationOptions(options));
 };
 
-/**
- * @summary Delete a product (owner farmer only)
- */
 export const getDeleteProductUrl = (id: number) => {
   return `/api/products/${id}`;
 };
@@ -1197,9 +1129,6 @@ export type DeleteProductMutationResult = NonNullable<
 
 export type DeleteProductMutationError = ErrorType<ErrorResponse>;
 
-/**
- * @summary Delete a product (owner farmer only)
- */
 export const useDeleteProduct = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
@@ -1218,4 +1147,1017 @@ export const useDeleteProduct = <
   TContext
 > => {
   return useMutation(getDeleteProductMutationOptions(options));
+};
+
+/**
+ * @summary List the current user's chat rooms sorted by last activity
+ */
+export const getListChatRoomsUrl = () => {
+  return `/api/chat/rooms`;
+};
+
+export const listChatRooms = async (
+  options?: RequestInit,
+): Promise<ChatRoom[]> => {
+  return customFetch<ChatRoom[]>(getListChatRoomsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListChatRoomsQueryKey = () => {
+  return [`/api/chat/rooms`] as const;
+};
+
+export const getListChatRoomsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChatRooms>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listChatRooms>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListChatRoomsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listChatRooms>>> = ({
+    signal,
+  }) => listChatRooms({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChatRooms>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListChatRoomsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listChatRooms>>
+>;
+export type ListChatRoomsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List the current user's chat rooms sorted by last activity
+ */
+
+export function useListChatRooms<
+  TData = Awaited<ReturnType<typeof listChatRooms>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listChatRooms>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListChatRoomsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Start or resume a conversation with another user
+ */
+export const getCreateOrGetChatRoomUrl = () => {
+  return `/api/chat/rooms`;
+};
+
+export const createOrGetChatRoom = async (
+  createChatRoomBody: CreateChatRoomBody,
+  options?: RequestInit,
+): Promise<ChatRoom> => {
+  return customFetch<ChatRoom>(getCreateOrGetChatRoomUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createChatRoomBody),
+  });
+};
+
+export const getCreateOrGetChatRoomMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOrGetChatRoom>>,
+    TError,
+    { data: BodyType<CreateChatRoomBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createOrGetChatRoom>>,
+  TError,
+  { data: BodyType<CreateChatRoomBody> },
+  TContext
+> => {
+  const mutationKey = ["createOrGetChatRoom"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createOrGetChatRoom>>,
+    { data: BodyType<CreateChatRoomBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createOrGetChatRoom(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateOrGetChatRoomMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createOrGetChatRoom>>
+>;
+export type CreateOrGetChatRoomMutationBody = BodyType<CreateChatRoomBody>;
+export type CreateOrGetChatRoomMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Start or resume a conversation with another user
+ */
+export const useCreateOrGetChatRoom = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOrGetChatRoom>>,
+    TError,
+    { data: BodyType<CreateChatRoomBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createOrGetChatRoom>>,
+  TError,
+  { data: BodyType<CreateChatRoomBody> },
+  TContext
+> => {
+  return useMutation(getCreateOrGetChatRoomMutationOptions(options));
+};
+
+export const getGetMessagesUrl = (
+  roomId: number,
+  params?: GetMessagesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/chat/rooms/${roomId}/messages?${stringifiedParams}`
+    : `/api/chat/rooms/${roomId}/messages`;
+};
+
+export const getMessages = async (
+  roomId: number,
+  params?: GetMessagesParams,
+  options?: RequestInit,
+): Promise<MessageListResponse> => {
+  return customFetch<MessageListResponse>(getGetMessagesUrl(roomId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMessagesQueryKey = (
+  roomId: number,
+  params?: GetMessagesParams,
+) => {
+  return [
+    `/api/chat/rooms/${roomId}/messages`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetMessagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMessages>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  roomId: number,
+  params?: GetMessagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetMessagesQueryKey(roomId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMessages>>> = ({
+    signal,
+  }) => getMessages(roomId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!roomId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMessages>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMessagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMessages>>
+>;
+export type GetMessagesQueryError = ErrorType<ErrorResponse>;
+
+export function useGetMessages<
+  TData = Awaited<ReturnType<typeof getMessages>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  roomId: number,
+  params?: GetMessagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMessagesQueryOptions(roomId, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getSendMessageUrl = (roomId: number) => {
+  return `/api/chat/rooms/${roomId}/messages`;
+};
+
+export const sendMessage = async (
+  roomId: number,
+  sendMessageBody: SendMessageBody,
+  options?: RequestInit,
+): Promise<Message> => {
+  return customFetch<Message>(getSendMessageUrl(roomId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(sendMessageBody),
+  });
+};
+
+export const getSendMessageMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendMessage>>,
+    TError,
+    { roomId: number; data: BodyType<SendMessageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendMessage>>,
+  TError,
+  { roomId: number; data: BodyType<SendMessageBody> },
+  TContext
+> => {
+  const mutationKey = ["sendMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendMessage>>,
+    { roomId: number; data: BodyType<SendMessageBody> }
+  > = (props) => {
+    const { roomId, data } = props ?? {};
+
+    return sendMessage(roomId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendMessage>>
+>;
+export type SendMessageMutationBody = BodyType<SendMessageBody>;
+export type SendMessageMutationError = ErrorType<ErrorResponse>;
+
+export const useSendMessage = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendMessage>>,
+    TError,
+    { roomId: number; data: BodyType<SendMessageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendMessage>>,
+  TError,
+  { roomId: number; data: BodyType<SendMessageBody> },
+  TContext
+> => {
+  return useMutation(getSendMessageMutationOptions(options));
+};
+
+/**
+ * @summary Mark all messages in a room as read for the current user
+ */
+export const getMarkMessagesReadUrl = (roomId: number) => {
+  return `/api/chat/rooms/${roomId}/read`;
+};
+
+export const markMessagesRead = async (
+  roomId: number,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getMarkMessagesReadUrl(roomId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getMarkMessagesReadMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markMessagesRead>>,
+    TError,
+    { roomId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markMessagesRead>>,
+  TError,
+  { roomId: number },
+  TContext
+> => {
+  const mutationKey = ["markMessagesRead"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markMessagesRead>>,
+    { roomId: number }
+  > = (props) => {
+    const { roomId } = props ?? {};
+
+    return markMessagesRead(roomId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkMessagesReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markMessagesRead>>
+>;
+
+export type MarkMessagesReadMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark all messages in a room as read for the current user
+ */
+export const useMarkMessagesRead = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markMessagesRead>>,
+    TError,
+    { roomId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markMessagesRead>>,
+  TError,
+  { roomId: number },
+  TContext
+> => {
+  return useMutation(getMarkMessagesReadMutationOptions(options));
+};
+
+/**
+ * @summary Get total unread message count for the current user
+ */
+export const getGetUnreadCountUrl = () => {
+  return `/api/chat/unread-count`;
+};
+
+export const getUnreadCount = async (
+  options?: RequestInit,
+): Promise<UnreadCountResponse> => {
+  return customFetch<UnreadCountResponse>(getGetUnreadCountUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetUnreadCountQueryKey = () => {
+  return [`/api/chat/unread-count`] as const;
+};
+
+export const getGetUnreadCountQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUnreadCount>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getUnreadCount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetUnreadCountQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getUnreadCount>>> = ({
+    signal,
+  }) => getUnreadCount({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUnreadCount>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetUnreadCountQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getUnreadCount>>
+>;
+export type GetUnreadCountQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get total unread message count for the current user
+ */
+
+export function useGetUnreadCount<
+  TData = Awaited<ReturnType<typeof getUnreadCount>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getUnreadCount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetUnreadCountQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List orders filtered by the caller's role
+ */
+export const getListOrdersUrl = (params?: ListOrdersParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/orders?${stringifiedParams}`
+    : `/api/orders`;
+};
+
+export const listOrders = async (
+  params?: ListOrdersParams,
+  options?: RequestInit,
+): Promise<OrderListResponse> => {
+  return customFetch<OrderListResponse>(getListOrdersUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListOrdersQueryKey = (params?: ListOrdersParams) => {
+  return [`/api/orders`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOrdersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listOrders>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListOrdersParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listOrders>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOrdersQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listOrders>>> = ({
+    signal,
+  }) => listOrders(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listOrders>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListOrdersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOrders>>
+>;
+export type ListOrdersQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List orders filtered by the caller's role
+ */
+
+export function useListOrders<
+  TData = Awaited<ReturnType<typeof listOrders>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListOrdersParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listOrders>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListOrdersQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Buyer places an order for a product
+ */
+export const getCreateOrderUrl = () => {
+  return `/api/orders`;
+};
+
+export const createOrder = async (
+  createOrderBody: CreateOrderBody,
+  options?: RequestInit,
+): Promise<Order> => {
+  return customFetch<Order>(getCreateOrderUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createOrderBody),
+  });
+};
+
+export const getCreateOrderMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOrder>>,
+    TError,
+    { data: BodyType<CreateOrderBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createOrder>>,
+  TError,
+  { data: BodyType<CreateOrderBody> },
+  TContext
+> => {
+  const mutationKey = ["createOrder"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createOrder>>,
+    { data: BodyType<CreateOrderBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createOrder(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createOrder>>
+>;
+export type CreateOrderMutationBody = BodyType<CreateOrderBody>;
+export type CreateOrderMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Buyer places an order for a product
+ */
+export const useCreateOrder = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOrder>>,
+    TError,
+    { data: BodyType<CreateOrderBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createOrder>>,
+  TError,
+  { data: BodyType<CreateOrderBody> },
+  TContext
+> => {
+  return useMutation(getCreateOrderMutationOptions(options));
+};
+
+/**
+ * @summary Transporter's dashboard summary
+ */
+export const getGetTransportDashboardUrl = () => {
+  return `/api/orders/transport/dashboard`;
+};
+
+export const getTransportDashboard = async (
+  options?: RequestInit,
+): Promise<TransportDashboard> => {
+  return customFetch<TransportDashboard>(getGetTransportDashboardUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTransportDashboardQueryKey = () => {
+  return [`/api/orders/transport/dashboard`] as const;
+};
+
+export const getGetTransportDashboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTransportDashboard>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getTransportDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTransportDashboardQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getTransportDashboard>>
+  > = ({ signal }) => getTransportDashboard({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTransportDashboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTransportDashboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTransportDashboard>>
+>;
+export type GetTransportDashboardQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Transporter's dashboard summary
+ */
+
+export function useGetTransportDashboard<
+  TData = Awaited<ReturnType<typeof getTransportDashboard>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getTransportDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTransportDashboardQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetOrderUrl = (id: number) => {
+  return `/api/orders/${id}`;
+};
+
+export const getOrder = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Order> => {
+  return customFetch<Order>(getGetOrderUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetOrderQueryKey = (id: number) => {
+  return [`/api/orders/${id}`] as const;
+};
+
+export const getGetOrderQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOrder>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOrder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOrderQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrder>>> = ({
+    signal,
+  }) => getOrder(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getOrder>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetOrderQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOrder>>
+>;
+export type GetOrderQueryError = ErrorType<ErrorResponse>;
+
+export function useGetOrder<
+  TData = Awaited<ReturnType<typeof getOrder>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOrder>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetOrderQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Assign a transporter to an order (farmer/admin)
+ */
+export const getAssignTransporterUrl = (id: number) => {
+  return `/api/orders/${id}/assign`;
+};
+
+export const assignTransporter = async (
+  id: number,
+  assignTransporterBody: AssignTransporterBody,
+  options?: RequestInit,
+): Promise<Order> => {
+  return customFetch<Order>(getAssignTransporterUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(assignTransporterBody),
+  });
+};
+
+export const getAssignTransporterMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assignTransporter>>,
+    TError,
+    { id: number; data: BodyType<AssignTransporterBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof assignTransporter>>,
+  TError,
+  { id: number; data: BodyType<AssignTransporterBody> },
+  TContext
+> => {
+  const mutationKey = ["assignTransporter"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof assignTransporter>>,
+    { id: number; data: BodyType<AssignTransporterBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return assignTransporter(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AssignTransporterMutationResult = NonNullable<
+  Awaited<ReturnType<typeof assignTransporter>>
+>;
+export type AssignTransporterMutationBody = BodyType<AssignTransporterBody>;
+export type AssignTransporterMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Assign a transporter to an order (farmer/admin)
+ */
+export const useAssignTransporter = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assignTransporter>>,
+    TError,
+    { id: number; data: BodyType<AssignTransporterBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof assignTransporter>>,
+  TError,
+  { id: number; data: BodyType<AssignTransporterBody> },
+  TContext
+> => {
+  return useMutation(getAssignTransporterMutationOptions(options));
+};
+
+/**
+ * @summary Update order/delivery status
+ */
+export const getUpdateOrderStatusUrl = (id: number) => {
+  return `/api/orders/${id}/status`;
+};
+
+export const updateOrderStatus = async (
+  id: number,
+  updateOrderStatusBody: UpdateOrderStatusBody,
+  options?: RequestInit,
+): Promise<Order> => {
+  return customFetch<Order>(getUpdateOrderStatusUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateOrderStatusBody),
+  });
+};
+
+export const getUpdateOrderStatusMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateOrderStatus>>,
+    TError,
+    { id: number; data: BodyType<UpdateOrderStatusBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateOrderStatus>>,
+  TError,
+  { id: number; data: BodyType<UpdateOrderStatusBody> },
+  TContext
+> => {
+  const mutationKey = ["updateOrderStatus"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateOrderStatus>>,
+    { id: number; data: BodyType<UpdateOrderStatusBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateOrderStatus(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateOrderStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateOrderStatus>>
+>;
+export type UpdateOrderStatusMutationBody = BodyType<UpdateOrderStatusBody>;
+export type UpdateOrderStatusMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update order/delivery status
+ */
+export const useUpdateOrderStatus = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateOrderStatus>>,
+    TError,
+    { id: number; data: BodyType<UpdateOrderStatusBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateOrderStatus>>,
+  TError,
+  { id: number; data: BodyType<UpdateOrderStatusBody> },
+  TContext
+> => {
+  return useMutation(getUpdateOrderStatusMutationOptions(options));
 };
