@@ -1,0 +1,197 @@
+# Project: AgroEthiopia - Direct Farmer-to-Buyer Marketplace
+# Goal: Generate a production-ready Django backend + React frontend
+# Stack:
+# - Backend: Django, DRF, SQLite, SimpleJWT, django-cors-headers
+# - Frontend: React (Vite), Tailwind CSS, Axios, React Router, Context API or Redux Toolkit
+# Features: JWT auth, role-based access, CRUD products, search/filter, protected routes, responsive UI
+
+###############################
+# PART 1: Django Backend
+###############################
+
+## 1. Project Setup
+Generate a Django project called "AgroEthiopiaBackend" using SQLite.
+Install packages:
+- django
+- djangorestframework
+- djangorestframework-simplejwt
+- django-cors-headers
+
+Settings:
+- Enable CORS for React frontend
+- Add media folder for product images
+- Configure JWT authentication
+- Use environment variables (.env support)
+- Keep settings modular and secure
+
+## 2. Custom User Model
+Create a custom User model extending AbstractUser with fields:
+- username
+- email
+- password
+- role (choices: farmer, buyer)
+- location
+- is_verified
+- date_joined
+
+Implement:
+- User manager for creating superusers and normal users
+- Role-based permission helper methods
+
+## 3. Authentication Endpoints
+Using DRF and SimpleJWT, create endpoints:
+- /api/auth/register/ : register user with role
+- /api/auth/login/ : return JWT access and refresh tokens
+- /api/auth/logout/ : invalidate refresh token
+- /api/auth/refresh/ : refresh access token
+
+Requirements:
+- Password hashing
+- Email validation
+- Role-based access control
+- Proper error responses
+- Serializer, views, urls, and permissions
+
+## 4. Products App
+Create a "products" app with model Product:
+- farmer (ForeignKey to User)
+- name
+- category
+- price
+- quantity
+- description
+- location
+- image (media)
+- created_at
+- updated_at
+
+Endpoints:
+- /api/products/ : list, create (farmers only)
+- /api/products/<id>/ : retrieve, update, delete (farmers only for own products)
+- /api/products/search/ : search by name, category, location
+- /api/products/filter/ : filter by price range
+
+Requirements:
+- Farmers can manage own products only
+- Buyers can read only
+- Unauthenticated users limited access
+- Pagination, filtering, search
+- Serializers, views (ViewSets or APIViews), permissions
+
+## 5. Admin & Misc
+- Register User and Product in admin
+- Enable media upload display
+- Include .env.example
+- Migration-ready
+- Well-commented, clean modular code
+
+###############################
+# PART 2: React Frontend
+###############################
+
+## 1. Project Setup
+Generate a React project with Vite.
+Setup:
+- Tailwind CSS
+- React Router v6+
+- Axios
+- Context API (or Redux Toolkit) for global state
+- Base URL: http://127.0.0.1:8000/api/
+
+## 2. Authentication Flow
+Pages:
+- /login
+- /register
+
+Features:
+- Role selection (farmer/buyer)
+- Login returns JWT, store access token in localStorage
+- Logout clears token
+- Axios instance attaches Authorization header automatically
+- Protected routes by role
+- Redirect unauthenticated users to /login
+
+## 3. Product Management
+Pages & Components:
+- Product listing (all users)
+- Product detail
+- Farmer dashboard:
+  - Add product
+  - Edit product
+  - List own products
+- Buyer dashboard:
+  - Search and filter products
+  - View product details
+
+Features:
+- Display product images from backend
+- Loading indicators
+- Error handling
+- Success notifications
+- Responsive grid/list view
+
+## 4. API Service
+Create Axios instance:
+- Base URL: http://127.0.0.1:8000/api/
+- Authorization header from localStorage token
+- Request interceptors for token refresh
+- Centralized error handling
+
+## 5. Folder Structure
+src/
+  components/
+    ProductCard.jsx
+    Navbar.jsx
+    LoadingSpinner.jsx
+    Notifications.jsx
+  pages/
+    Login.jsx
+    Register.jsx
+    Home.jsx
+    ProductList.jsx
+    ProductDetail.jsx
+    FarmerDashboard.jsx
+    BuyerDashboard.jsx
+  context/
+    AuthContext.jsx
+  services/
+    api.js
+  routes/
+    ProtectedRoute.jsx
+  hooks/
+    useAuth.js
+
+## 6. UI/UX Requirements
+- Tailwind for modern, responsive UI
+- Navbar with login/logout
+- Sidebar for farmer dashboard
+- Loading states while fetching API
+- Empty states for no products
+- Search bar connected to backend
+- Filters for price, category, location
+- Reusable components
+
+###############################
+# PART 3: Integration
+###############################
+
+- Ensure CORS works and media URLs display
+- Connect React Axios API to backend
+- JWT tokens authorize API calls
+- Role-based route protection
+- Test full CRUD cycle for farmers
+- Test read/search/filter for buyers
+- Display errors and success messages
+- Clean, modular, production-ready code
+
+###############################
+# PART 4: Code Quality
+###############################
+
+- Write clean, modular, well-commented code
+- Avoid duplicate logic
+- Follow Django and React best practices
+- Handle errors properly
+- Keep logic separate from UI
+- Provide README with setup instructions
+- Fully runnable backend and frontend
