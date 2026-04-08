@@ -13,7 +13,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { data: unreadData } = useGetUnreadCount({
     query: {
       enabled: !!user,
-      refetchInterval: 30000, // Poll every 30s
+      refetchInterval: 30000,
+      queryKey: ["unread-count"],
     }
   });
 

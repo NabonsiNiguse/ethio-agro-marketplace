@@ -4,20 +4,43 @@ import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OrderStatusBadge } from "@/components/order-status-badge";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { getAccessToken } from "@/lib/auth";
+
+interface Transporter {
+  id: number;
+  username: string;
+  location: string | null;
+}
+
+function useTransporters() {
+  return useQuery<Transporter[]>({
+    queryKey: ["transporters"],
+    queryFn: async () => {
+      const token = getAccessToken();
+      const res = await fetch("/api/users/transporters", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error("Failed to fetch transporters");
+      return res.json();
+    },
+  });
+}
 
 export default function FarmerOrders() {
   const queryClient = useQueryClient();
   const [assignOrderId, setAssignOrderId] = useState<number | null>(null);
-  const [transporterId, setTransporterId] = useState("");
+  const [selectedTransporterId, setSelectedTransporterId] = useState<string>("");
 
   const { data: ordersData, isLoading } = useListOrders();
+  const { data: transporters = [] } = useTransporters();
   const updateStatus = useUpdateOrderStatus();
   const assignTransporter = useAssignTransporter();
 
@@ -26,20 +49,38 @@ export default function FarmerOrders() {
       onSuccess: () => {
         toast.success("Order confirmed");
         queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey() });
+      },
+      onError: (err: any) => {
+        toast.error(err?.data?.error || "Failed to confirm order");
+      }
+    });
+  };
+
+  const handleCancel = (id: number) => {
+    updateStatus.mutate({ id, data: { status: "cancelled" } }, {
+      onSuccess: () => {
+        toast.success("Order cancelled");
+        queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey() });
+      },
+      onError: (err: any) => {
+        toast.error(err?.data?.error || "Failed to cancel order");
       }
     });
   };
 
   const handleAssign = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!assignOrderId || !transporterId) return;
+    if (!assignOrderId || !selectedTransporterId) return;
 
-    assignTransporter.mutate({ id: assignOrderId, data: { transporterId: parseInt(transporterId, 10) } }, {
+    assignTransporter.mutate({ id: assignOrderId, data: { transporterId: parseInt(selectedTransporterId, 10) } }, {
       onSuccess: () => {
         toast.success("Transporter assigned successfully");
         setAssignOrderId(null);
-        setTransporterId("");
+        setSelectedTransporterId("");
         queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey() });
+      },
+      onError: (err: any) => {
+        toast.error(err?.data?.error || "Failed to assign transporter");
       }
     });
   };
@@ -92,40 +133,79 @@ export default function FarmerOrders() {
                         <p className="text-xs text-muted-foreground">{format(new Date(order.createdAt), "MMM d, yyyy")}</p>
                       </div>
                     </div>
+
+                    {order.transporter && (
+                      <div className="mt-4 pt-4 border-t">
+                        <p className="text-sm text-muted-foreground mb-1">Assigned Transporter</p>
+                        <p className="font-medium">{order.transporter.username}</p>
+                        {order.transporter.location && (
+                          <p className="text-sm text-muted-foreground">{order.transporter.location}</p>
+                        )}
+                      </div>
+                    )}
                     
-                    <div className="mt-6 pt-4 border-t flex justify-end gap-3">
+                    <div className="mt-6 pt-4 border-t flex justify-end gap-3 flex-wrap">
                       {order.status === "pending" && (
-                        <Button 
-                          onClick={() => handleConfirm(order.id)}
-                          disabled={updateStatus.isPending}
-                        >
-                          Confirm Order
-                        </Button>
+                        <>
+                          <Button
+                            variant="outline"
+                            onClick={() => handleCancel(order.id)}
+                            disabled={updateStatus.isPending}
+                            className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                          >
+                            Cancel Order
+                          </Button>
+                          <Button 
+                            onClick={() => handleConfirm(order.id)}
+                            disabled={updateStatus.isPending}
+                          >
+                            Confirm Order
+                          </Button>
+                        </>
                       )}
                       
                       {order.status === "confirmed" && (
-                        <Dialog open={assignOrderId === order.id} onOpenChange={(open) => !open && setAssignOrderId(null)}>
+                        <Dialog open={assignOrderId === order.id} onOpenChange={(open) => {
+                          if (!open) { setAssignOrderId(null); setSelectedTransporterId(""); }
+                        }}>
                           <DialogTrigger asChild>
-                            <Button variant="secondary" onClick={() => setAssignOrderId(order.id)}>Assign Transporter</Button>
+                            <Button variant="secondary" onClick={() => setAssignOrderId(order.id)}>
+                              Assign Transporter
+                            </Button>
                           </DialogTrigger>
                           <DialogContent>
                             <DialogHeader>
-                              <DialogTitle>Assign Transporter</DialogTitle>
+                              <DialogTitle>Assign Transporter to Order #{order.id}</DialogTitle>
                             </DialogHeader>
                             <form onSubmit={handleAssign} className="space-y-4 pt-4">
                               <div className="space-y-2">
-                                <label className="text-sm font-medium">Transporter ID</label>
-                                <Input 
-                                  type="number" 
-                                  placeholder="Enter Transporter ID" 
-                                  value={transporterId} 
-                                  onChange={(e) => setTransporterId(e.target.value)}
-                                  required
-                                />
+                                <label className="text-sm font-medium">Select Transporter</label>
+                                {transporters.length === 0 ? (
+                                  <p className="text-sm text-muted-foreground py-2">
+                                    No transporters available. Transporters need to register first.
+                                  </p>
+                                ) : (
+                                  <Select value={selectedTransporterId} onValueChange={setSelectedTransporterId} required>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Choose a transporter..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {transporters.map((t) => (
+                                        <SelectItem key={t.id} value={String(t.id)}>
+                                          {t.username}{t.location ? ` — ${t.location}` : ""}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                )}
                               </div>
                               <DialogFooter>
-                                <Button type="button" variant="outline" onClick={() => setAssignOrderId(null)}>Cancel</Button>
-                                <Button type="submit" disabled={assignTransporter.isPending}>Assign</Button>
+                                <Button type="button" variant="outline" onClick={() => { setAssignOrderId(null); setSelectedTransporterId(""); }}>
+                                  Cancel
+                                </Button>
+                                <Button type="submit" disabled={assignTransporter.isPending || !selectedTransporterId || transporters.length === 0}>
+                                  {assignTransporter.isPending ? "Assigning..." : "Assign"}
+                                </Button>
                               </DialogFooter>
                             </form>
                           </DialogContent>

@@ -32,7 +32,9 @@ export default function Login() {
 
   // Redirect if already logged in
   if (user) {
-    setLocation(user.role === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard");
+    if (user.role === "farmer") setLocation("/farmer/dashboard");
+    else if (user.role === "transporter") setLocation("/transporter/dashboard");
+    else setLocation("/buyer/dashboard");
     return null;
   }
 
@@ -54,7 +56,9 @@ export default function Login() {
             title: "Welcome back!",
             description: "You have successfully logged in.",
           });
-          setLocation(data.user.role === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard");
+          if (data.user.role === "farmer") setLocation("/farmer/dashboard");
+          else if (data.user.role === "transporter") setLocation("/transporter/dashboard");
+          else setLocation("/buyer/dashboard");
         },
         onError: (error) => {
           toast({

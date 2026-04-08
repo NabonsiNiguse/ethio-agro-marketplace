@@ -28,7 +28,8 @@ export default function FarmerDashboard() {
   const queryClient = useQueryClient();
 
   if (user && user.role !== "farmer") {
-    setLocation("/");
+    if (user.role === "transporter") setLocation("/transporter/dashboard");
+    else setLocation("/buyer/dashboard");
     return null;
   }
 

@@ -34,6 +34,10 @@ export const ordersTable = pgTable("orders", {
   transporterId: integer("transporter_id").references(() => usersTable.id, {
     onDelete: "set null",
   }),
+  // Transport fee — computed by PriceService, never manually entered
+  transportFee: numeric("transport_fee", { precision: 10, scale: 2 }),
+  transportRateId: integer("transport_rate_id"),
+  estimatedDistanceKm: numeric("estimated_distance_km", { precision: 8, scale: 2 }),
   pickedUpAt: timestamp("picked_up_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })

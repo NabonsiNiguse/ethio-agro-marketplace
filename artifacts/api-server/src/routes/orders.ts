@@ -16,6 +16,7 @@ import {
   ListOrdersQueryParams,
 } from "@workspace/api-zod";
 import { requireAuth, requireRole } from "../middlewares/auth";
+import { calculateTransportFee, logPriceAudit, PriceUnavailableError } from "../lib/price-service";
 
 const router: IRouter = Router();
 
@@ -35,6 +36,9 @@ function formatOrder(
     notes: string | null;
     deliveryAddress: string | null;
     transporterId: number | null;
+    transportFee: string | null;
+    transportRateId: number | null;
+    estimatedDistanceKm: string | null;
     pickedUpAt: Date | null;
     deliveredAt: Date | null;
     createdAt: Date;
@@ -56,6 +60,9 @@ function formatOrder(
     notes: order.notes ?? null,
     deliveryAddress: order.deliveryAddress ?? null,
     transporterId: order.transporterId ?? null,
+    transportFee: order.transportFee ? parseFloat(order.transportFee) : null,
+    transportRateId: order.transportRateId ?? null,
+    estimatedDistanceKm: order.estimatedDistanceKm ? parseFloat(order.estimatedDistanceKm) : null,
     pickedUpAt: isoOrNull(order.pickedUpAt),
     deliveredAt: isoOrNull(order.deliveredAt),
     buyer: buyer ?? { id: order.buyerId, username: "Unknown", location: null },
@@ -123,7 +130,7 @@ router.get("/orders", requireAuth, async (req, res): Promise<void> => {
   }
 
   if (statusFilter) {
-    conditions.push(eq(ordersTable.status, statusFilter));
+    conditions.push(eq(ordersTable.status, statusFilter as "pending" | "confirmed" | "assigned" | "in_transit" | "delivered" | "cancelled"));
   }
 
   const where = conditions.length > 0 ? and(...conditions) : undefined;
@@ -205,6 +212,12 @@ router.post("/orders", requireAuth, requireRole("buyer"), async (req, res): Prom
       deliveryAddress: deliveryAddress ?? null,
     })
     .returning();
+
+  // Decrement product quantity after order is placed
+  await db
+    .update(productsTable)
+    .set({ quantity: String(parseFloat(product.quantity) - quantity) })
+    .where(eq(productsTable.id, productId));
 
   req.log.info({ orderId: order.id, buyerId, productId }, "Order created");
 
@@ -352,7 +365,61 @@ router.post("/orders/:id/assign", requireAuth, async (req, res): Promise<void> =
     .set({ transporterId: transporter.id, status: "assigned" })
     .where(eq(ordersTable.id, order.id));
 
-  req.log.info({ orderId: order.id, transporterId: transporter.id }, "Transporter assigned");
+  // Auto-compute regulated transport fee based on farmer → buyer distance
+  let transportFeeResult;
+  try {
+    const [farmerUser] = await db
+      .select({ location: usersTable.location })
+      .from(usersTable)
+      .where(eq(usersTable.id, order.farmerId));
+    const [buyerUser] = await db
+      .select({ location: usersTable.location })
+      .from(usersTable)
+      .where(eq(usersTable.id, order.buyerId));
+
+    transportFeeResult = await calculateTransportFee(
+      farmerUser?.location ?? null,
+      buyerUser?.location ?? null,
+    );
+  } catch (err) {
+    if (err instanceof PriceUnavailableError) {
+      res.status(422).json({ error: err.message });
+      return;
+    }
+    throw err;
+  }
+
+  await db
+    .update(ordersTable)
+    .set({
+      transporterId: transporter.id,
+      status: "assigned",
+      transportFee: String(transportFeeResult.fee),
+      transportRateId: transportFeeResult.rateId,
+      estimatedDistanceKm: String(transportFeeResult.distanceKm),
+    })
+    .where(eq(ordersTable.id, order.id));
+
+  // Audit the transport fee
+  await logPriceAudit({
+    entityType: "transport",
+    entityId: order.id,
+    actorId: req.user!.userId,
+    action: "transport_fee_set",
+    appliedPrice: transportFeeResult.fee,
+    priceSource: transportFeeResult.source,
+    priceSourceRef: transportFeeResult.sourceRef,
+    metadata: {
+      transporterId: transporter.id,
+      distanceKm: transportFeeResult.distanceKm,
+      rateId: transportFeeResult.rateId,
+    },
+  });
+
+  req.log.info(
+    { orderId: order.id, transporterId: transporter.id, transportFee: transportFeeResult.fee },
+    "Transporter assigned with regulated fee",
+  );
 
   const formatted = await fetchOrderWithRelations(order.id);
   res.json(formatted);
@@ -391,8 +458,22 @@ router.patch("/orders/:id/status", requireAuth, async (req, res): Promise<void> 
 
   let canUpdate = false;
   if (role === "farmer" && order.farmerId === userId && farmerAllowed.includes(newStatus)) {
+    // Farmer cannot cancel already delivered or in-transit orders
+    if (newStatus === "cancelled" && ["delivered", "in_transit", "cancelled"].includes(order.status)) {
+      res.status(400).json({ error: `Cannot cancel an order with status: ${order.status}` });
+      return;
+    }
     canUpdate = true;
   } else if (role === "transporter" && order.transporterId === userId && transporterAllowed.includes(newStatus)) {
+    // Transporter can only move forward: assigned -> in_transit -> delivered
+    if (newStatus === "in_transit" && order.status !== "assigned") {
+      res.status(400).json({ error: "Order must be in 'assigned' status to mark as in transit" });
+      return;
+    }
+    if (newStatus === "delivered" && order.status !== "in_transit") {
+      res.status(400).json({ error: "Order must be 'in transit' to mark as delivered" });
+      return;
+    }
     canUpdate = true;
   } else if (role === "buyer" && order.buyerId === userId && buyerAllowed.includes(newStatus) && order.status === "pending") {
     canUpdate = true;

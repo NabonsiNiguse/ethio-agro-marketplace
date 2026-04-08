@@ -23,6 +23,10 @@ export const productsTable = pgTable("products", {
   description: text("description").notNull(),
   location: text("location").notNull(),
   imageUrl: text("image_url"),
+  // Price integrity fields — set by the system, never by the farmer
+  priceSource: text("price_source").notNull().default("government"),
+  priceSourceRef: text("price_source_ref"),
+  officialPriceId: integer("official_price_id"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

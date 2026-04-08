@@ -14,7 +14,9 @@ export default function BuyerDashboard() {
   const [, setLocation] = useLocation();
 
   if (user && user.role !== "buyer") {
-    setLocation("/");
+    if (user.role === "farmer") setLocation("/farmer/dashboard");
+    else if (user.role === "transporter") setLocation("/transporter/dashboard");
+    else setLocation("/");
     return null;
   }
 

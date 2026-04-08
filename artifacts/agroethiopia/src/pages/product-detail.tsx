@@ -98,6 +98,7 @@ export default function ProductDetail() {
   }
 
   const isBuyer = user?.role === "buyer";
+  const isOwnProduct = user?.id === product.farmerId;
 
   return (
     <Layout>
@@ -192,9 +193,9 @@ export default function ProductDetail() {
                 <>
                   <Dialog open={isOrderOpen} onOpenChange={setIsOrderOpen}>
                     <DialogTrigger asChild>
-                      <Button className="flex-1 h-14 text-lg gap-2 shadow-md">
+                      <Button className="flex-1 h-14 text-lg gap-2 shadow-md" disabled={product.quantity <= 0}>
                         <ShoppingCart className="h-5 w-5" />
-                        Place Order
+                        {product.quantity <= 0 ? "Out of Stock" : "Place Order"}
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -258,10 +259,10 @@ export default function ProductDetail() {
                 <Button 
                   className="w-full h-14 text-lg gap-2 shadow-md"
                   onClick={handleMessageFarmer}
-                  disabled={createChat.isPending || user?.id === product.farmerId}
+                  disabled={createChat.isPending || isOwnProduct}
                 >
                   <MessageSquare className="h-5 w-5" />
-                  {user?.id === product.farmerId ? "Your Product" : "Message Farmer"}
+                  {isOwnProduct ? "Your Product" : "Message Farmer"}
                 </Button>
               )}
             </div>

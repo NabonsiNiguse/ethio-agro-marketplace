@@ -18,13 +18,13 @@ import {
 } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Leaf, Store, UserRound } from "lucide-react";
+import { Leaf, Store, UserRound, Truck } from "lucide-react";
 
 const formSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  role: z.enum(["farmer", "buyer"], { required_error: "Please select a role" }),
+  role: z.enum(["farmer", "buyer", "transporter"], { required_error: "Please select a role" }),
   location: z.string().optional(),
 });
 
@@ -35,7 +35,9 @@ export default function Register() {
   const { user } = useAuth();
 
   if (user) {
-    setLocation(user.role === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard");
+    if (user.role === "farmer") setLocation("/farmer/dashboard");
+    else if (user.role === "transporter") setLocation("/transporter/dashboard");
+    else setLocation("/buyer/dashboard");
     return null;
   }
 
@@ -60,7 +62,9 @@ export default function Register() {
             title: "Account created!",
             description: "Welcome to AgroEthiopia.",
           });
-          setLocation(data.user.role === "farmer" ? "/farmer/dashboard" : "/buyer/dashboard");
+          if (data.user.role === "farmer") setLocation("/farmer/dashboard");
+          else if (data.user.role === "transporter") setLocation("/transporter/dashboard");
+          else setLocation("/buyer/dashboard");
         },
         onError: (error) => {
           toast({
@@ -110,7 +114,7 @@ export default function Register() {
                         <RadioGroup
                           onValueChange={field.onChange}
                           defaultValue={field.value}
-                          className="grid grid-cols-2 gap-4"
+                          className="grid grid-cols-3 gap-4"
                         >
                           <FormItem>
                             <FormControl>
@@ -130,6 +134,16 @@ export default function Register() {
                               <UserRound className="mb-3 h-6 w-6" />
                               <span className="font-semibold">Buy Produce</span>
                               <span className="text-xs text-muted-foreground mt-1">I am a Buyer</span>
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem>
+                            <FormControl>
+                              <RadioGroupItem value="transporter" className="peer sr-only" />
+                            </FormControl>
+                            <FormLabel className="flex flex-col items-center justify-between rounded-xl border-2 border-muted bg-transparent p-4 hover:bg-muted/50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all">
+                              <Truck className="mb-3 h-6 w-6" />
+                              <span className="font-semibold">Deliver</span>
+                              <span className="text-xs text-muted-foreground mt-1">I am a Transporter</span>
                             </FormLabel>
                           </FormItem>
                         </RadioGroup>

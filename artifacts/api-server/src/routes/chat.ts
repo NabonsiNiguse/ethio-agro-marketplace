@@ -35,7 +35,6 @@ router.get("/chat/rooms", requireAuth, async (req, res): Promise<void> => {
       ),
     )
     .orderBy(desc(chatRoomsTable.lastMessageAt));
-
   const result = await Promise.all(
     rooms.map(async (room) => {
       const otherUserId =
@@ -275,6 +274,17 @@ router.post(
     const userId = req.user!.userId;
     const roomId = params.data.roomId;
 
+    // Content integrity: trim and enforce length
+    const trimmedContent = parsed.data.content.trim();
+    if (!trimmedContent) {
+      res.status(400).json({ error: "Message content cannot be empty" });
+      return;
+    }
+    if (trimmedContent.length > 1000) {
+      res.status(400).json({ error: "Message content exceeds 1000 character limit" });
+      return;
+    }
+
     const [room] = await db
       .select()
       .from(chatRoomsTable)
@@ -293,7 +303,7 @@ router.post(
       .values({
         roomId,
         senderId: userId,
-        content: parsed.data.content,
+        content: trimmedContent,
         messageType: (parsed.data.messageType as "text" | "image" | "file") ?? "text",
       })
       .returning();
@@ -368,39 +378,22 @@ router.post(
 router.get("/chat/unread-count", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
 
-  const userRooms = await db
-    .select({ id: chatRoomsTable.id })
-    .from(chatRoomsTable)
+  const [result] = await db
+    .select({ cnt: count() })
+    .from(messagesTable)
+    .innerJoin(chatRoomsTable, eq(messagesTable.roomId, chatRoomsTable.id))
     .where(
-      or(
-        eq(chatRoomsTable.participant1Id, userId),
-        eq(chatRoomsTable.participant2Id, userId),
+      and(
+        or(
+          eq(chatRoomsTable.participant1Id, userId),
+          eq(chatRoomsTable.participant2Id, userId),
+        ),
+        eq(messagesTable.isRead, false),
+        ne(messagesTable.senderId, userId),
       ),
     );
 
-  const roomIds = userRooms.map((r) => r.id);
-
-  if (roomIds.length === 0) {
-    res.json({ unreadCount: 0 });
-    return;
-  }
-
-  let total = 0;
-  for (const roomId of roomIds) {
-    const [row] = await db
-      .select({ cnt: count() })
-      .from(messagesTable)
-      .where(
-        and(
-          eq(messagesTable.roomId, roomId),
-          eq(messagesTable.isRead, false),
-          ne(messagesTable.senderId, userId),
-        ),
-      );
-    total += Number(row?.cnt ?? 0);
-  }
-
-  res.json({ unreadCount: total });
+  res.json({ unreadCount: Number(result?.cnt ?? 0) });
 });
 
 export default router;
