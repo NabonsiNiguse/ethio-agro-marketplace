@@ -139,11 +139,14 @@ export default function Home() {
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {categories?.map((cat) => (
-                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                ))}
-              </SelectContent>
+  <SelectItem value="all">All Categories</SelectItem>
+  {/* categories ዝርዝር መሆኑን አረጋግጠን ካልሆነ ግን ባዶ ዝርዝር [] እንሰጠዋለን */}
+  {(Array.isArray(categories) ? categories : []).map((cat) => (
+    <SelectItem key={cat} value={cat}>
+      {cat}
+    </SelectItem>
+  ))}
+</SelectContent>
             </Select>
           </div>
         </div>
@@ -183,7 +186,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-        ) : !productsData?.products.length ? (
+        ) : (productsData?.products?.length ?? 0) === 0 ? (
           <div className="text-center py-24 bg-muted/20 rounded-2xl border border-dashed">
             <Store className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-xl font-semibold mb-2">No products found</h3>
@@ -199,15 +202,16 @@ export default function Home() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             <AnimatePresence mode="popLayout">
-              {productsData.products.map((product, i) => (
-                <motion.div
-                  key={product.id}
-                  layout
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3, delay: Math.min(i * 0.04, 0.3) }}
-                >
+  {/* productsData?.products || [] በማለት ዳታው ገና ካልመጣ ባዶ ዝርዝር እንዲጠቀም እናደርጋለን */}
+  {(productsData?.products || []).map((product, i) => (
+    <motion.div
+      key={product.id}
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.3, delay: Math.min(i * 0.04, 0.3) }}
+    >
                   <Link href={`/products/${product.id}`}>
                     <Card className="h-full overflow-hidden group hover:border-primary/60 hover:shadow-lg transition-all duration-200 cursor-pointer border-border/50 shadow-sm">
                       {/* Image — fixed height, always visible */}

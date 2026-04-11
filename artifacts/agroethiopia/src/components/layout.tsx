@@ -95,7 +95,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center gap-4 ml-4 pl-4 border-l">
                   <div className="flex items-center gap-2">
                     <div className="h-8 w-8 rounded-full bg-secondary/20 flex items-center justify-center text-secondary font-semibold">
-                      {user.username.charAt(0).toUpperCase()}
+                      {user?.username ? user.username.charAt(0).toUpperCase() : "U"}
                     </div>
                     <span className="text-sm font-medium hidden md:block">{user.username}</span>
                   </div>
