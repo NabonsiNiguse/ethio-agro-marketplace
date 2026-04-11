@@ -64,7 +64,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
       username,
       email,
       passwordHash,
-      role: role as "farmer" | "buyer" | "transporter",
+      role: role as "farmer" | "buyer" | "transporter" | "admin",
       location: location ?? null,
       isVerified: false,
     })

@@ -40,7 +40,21 @@ export const ordersTable = pgTable("orders", {
   estimatedDistanceKm: numeric("estimated_distance_km", { precision: 8, scale: 2 }),
   pickedUpAt: timestamp("picked_up_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true })
+  // Mirrors the latest tracking_logs.status — updated automatically on each tracking update
+  currentStatus: text("current_status", {
+    enum: ["pending", "picked_up", "in_transit", "delivered"],
+  }),
+  // ── Escrow / Payment ──────────────────────────────────────────────────────
+  // "payment_pending" | "paid_escrow" | "payout_processing" | "payout_done" | "refunded"
+  paymentStatus: text("payment_status").default("unpaid"),
+  // Chapa checkout URL returned on initialize
+  chapaCheckoutUrl: text("chapa_checkout_url"),
+  // Chapa tx_ref for the buyer's payment
+  chapaTxRef: text("chapa_tx_ref"),
+  // Timestamp when escrow was confirmed (webhook success)
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  // Timestamp when all payouts completed
+  payoutCompletedAt: timestamp("payout_completed_at", { withTimezone: true }),  createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })

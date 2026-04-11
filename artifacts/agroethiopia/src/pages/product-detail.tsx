@@ -108,36 +108,32 @@ export default function ProductDetail() {
           Back to Marketplace
         </Link>
 
-        <div className="grid md:grid-cols-2 gap-12 items-start">
-          {/* Image */}
-          <div className="aspect-[4/3] md:aspect-square bg-muted rounded-2xl overflow-hidden shadow-sm relative group">
+        <div className="grid md:grid-cols-2 gap-6 md:gap-12 items-start">
+          {/* Image — shorter on mobile */}
+          <div className="aspect-[4/3] md:aspect-square bg-muted rounded-xl md:rounded-2xl overflow-hidden shadow-sm relative group">
             {product.imageUrl ? (
-              <img 
-                src={product.imageUrl} 
-                alt={product.name}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
+              <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-secondary/10 text-secondary">
-                <Leaf className="h-24 w-24 opacity-50" />
+                <Leaf className="h-16 w-16 md:h-24 md:w-24 opacity-50" />
               </div>
             )}
-            <Badge className="absolute top-4 right-4 bg-background/90 text-foreground backdrop-blur-sm border-none shadow-sm text-sm px-3 py-1">
+            <Badge className="absolute top-3 right-3 bg-background/90 text-foreground backdrop-blur-sm border-none shadow-sm">
               {product.category}
             </Badge>
           </div>
 
           {/* Details */}
-          <div className="space-y-8">
+          <div className="space-y-5 md:space-y-8">
             <div>
-              <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-foreground">
+              <h1 className="text-2xl md:text-4xl font-bold tracking-tight mb-3 text-foreground">
                 {product.name}
               </h1>
-              <div className="flex items-baseline gap-4 text-primary">
-                <span className="text-4xl font-bold">{product.price.toLocaleString()} ETB</span>
-                <span className="text-xl text-muted-foreground font-normal">/ {product.unit}</span>
+              <div className="flex items-baseline gap-3 text-primary">
+                <span className="text-3xl md:text-4xl font-bold">{product.price.toLocaleString()} ETB</span>
+                <span className="text-base text-muted-foreground font-normal">/ {product.unit}</span>
               </div>
-              <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 text-green-700 dark:text-green-400 rounded-full text-sm font-medium">
+              <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-green-500/10 text-green-700 dark:text-green-400 rounded-full text-sm font-medium">
                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 {product.quantity} {product.unit} available
               </div>
@@ -145,122 +141,93 @@ export default function ProductDetail() {
 
             <div className="h-px bg-border w-full" />
 
-            <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Description</h3>
-              <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+            <div className="space-y-2">
+              <h3 className="font-semibold">Description</h3>
+              <p className="text-muted-foreground leading-relaxed text-sm whitespace-pre-wrap">
                 {product.description}
               </p>
             </div>
 
             <Card className="bg-card border-border/50 shadow-sm">
-              <CardContent className="p-6">
-                <h3 className="font-semibold text-lg mb-4">Farmer Details</h3>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
-                      {product.farmerName.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="font-medium">{product.farmerName}</div>
-                      <div className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
-                        <Store className="h-3 w-3" />
-                        Verified Farmer
-                      </div>
+              <CardContent className="p-4">
+                <h3 className="font-semibold mb-3">Farmer Details</h3>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold flex-shrink-0">
+                    {product.farmerName.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div className="font-medium text-sm">{product.farmerName}</div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                      <Store className="h-3 w-3" /> Verified Farmer
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4 pt-4 border-t">
-                    <div>
-                      <div className="text-sm text-muted-foreground flex items-center gap-1.5 mb-1">
-                        <MapPin className="h-3.5 w-3.5" />
-                        Location
-                      </div>
-                      <div className="font-medium">{product.location}</div>
+                </div>
+                <div className="grid grid-cols-2 gap-3 pt-3 border-t text-sm">
+                  <div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1 mb-0.5">
+                      <MapPin className="h-3 w-3" /> Location
                     </div>
-                    <div>
-                      <div className="text-sm text-muted-foreground flex items-center gap-1.5 mb-1">
-                        <Calendar className="h-3.5 w-3.5" />
-                        Listed On
-                      </div>
-                      <div className="font-medium">{format(new Date(product.createdAt), "MMM d, yyyy")}</div>
+                    <div className="font-medium text-sm">{product.location}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1 mb-0.5">
+                      <Calendar className="h-3 w-3" /> Listed
                     </div>
+                    <div className="font-medium text-sm">{format(new Date(product.createdAt), "MMM d, yyyy")}</div>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            {/* CTA buttons — full width on mobile */}
+            <div className="flex flex-col gap-3">
               {isBuyer ? (
                 <>
                   <Dialog open={isOrderOpen} onOpenChange={setIsOrderOpen}>
                     <DialogTrigger asChild>
-                      <Button className="flex-1 h-14 text-lg gap-2 shadow-md" disabled={product.quantity <= 0}>
+                      <Button className="w-full h-12 text-base gap-2 shadow-md" disabled={product.quantity <= 0}>
                         <ShoppingCart className="h-5 w-5" />
                         {product.quantity <= 0 ? "Out of Stock" : "Place Order"}
                       </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="max-w-sm mx-4">
                       <DialogHeader>
                         <DialogTitle>Order {product.name}</DialogTitle>
                       </DialogHeader>
-                      <form onSubmit={handlePlaceOrder} className="space-y-4 pt-4">
-                        <div className="space-y-2">
+                      <form onSubmit={handlePlaceOrder} className="space-y-4 pt-3">
+                        <div className="space-y-1.5">
                           <label className="text-sm font-medium">Quantity ({product.unit})</label>
-                          <Input 
-                            type="number" 
-                            min={1} 
-                            max={product.quantity} 
-                            value={quantity} 
-                            onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
-                            required
-                          />
+                          <Input type="number" min={1} max={product.quantity} value={quantity}
+                            onChange={(e) => setQuantity(parseInt(e.target.value) || 1)} required />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           <label className="text-sm font-medium">Delivery Address</label>
-                          <Input 
-                            value={deliveryAddress} 
-                            onChange={(e) => setDeliveryAddress(e.target.value)}
-                            placeholder="Enter full address for delivery"
-                            required
-                          />
+                          <Input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)}
+                            placeholder="Enter full address" required />
                         </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium">Notes for Farmer (Optional)</label>
-                          <Input 
-                            value={notes} 
-                            onChange={(e) => setNotes(e.target.value)}
-                            placeholder="Any special instructions..."
-                          />
+                        <div className="space-y-1.5">
+                          <label className="text-sm font-medium">Notes (Optional)</label>
+                          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Special instructions..." />
                         </div>
-                        <div className="pt-4 border-t flex justify-between items-center font-semibold text-lg">
+                        <div className="pt-3 border-t flex justify-between items-center font-semibold">
                           <span>Total:</span>
                           <span className="text-primary">{(product.price * quantity).toLocaleString()} ETB</span>
                         </div>
-                        <DialogFooter className="pt-4">
-                          <Button type="button" variant="outline" onClick={() => setIsOrderOpen(false)}>Cancel</Button>
-                          <Button type="submit" disabled={createOrder.isPending}>
+                        <DialogFooter className="flex-row gap-2 pt-2">
+                          <Button type="button" variant="outline" className="flex-1" onClick={() => setIsOrderOpen(false)}>Cancel</Button>
+                          <Button type="submit" className="flex-1" disabled={createOrder.isPending}>
                             {createOrder.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm Order"}
                           </Button>
                         </DialogFooter>
                       </form>
                     </DialogContent>
                   </Dialog>
-
-                  <Button 
-                    variant="outline" 
-                    className="flex-1 h-14 text-lg gap-2"
-                    onClick={handleMessageFarmer}
-                    disabled={createChat.isPending}
-                  >
-                    <MessageSquare className="h-5 w-5" />
-                    Message Farmer
+                  <Button variant="outline" className="w-full h-12 text-base gap-2" onClick={handleMessageFarmer} disabled={createChat.isPending}>
+                    <MessageSquare className="h-5 w-5" /> Message Farmer
                   </Button>
                 </>
               ) : (
-                <Button 
-                  className="w-full h-14 text-lg gap-2 shadow-md"
-                  onClick={handleMessageFarmer}
-                  disabled={createChat.isPending || isOwnProduct}
-                >
+                <Button className="w-full h-12 text-base gap-2 shadow-md" onClick={handleMessageFarmer} disabled={createChat.isPending || isOwnProduct}>
                   <MessageSquare className="h-5 w-5" />
                   {isOwnProduct ? "Your Product" : "Message Farmer"}
                 </Button>

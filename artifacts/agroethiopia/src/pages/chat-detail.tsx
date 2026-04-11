@@ -141,7 +141,7 @@ export default function ChatDetail() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-4 max-w-3xl" style={{ height: "calc(100dvh - 64px - 80px)" }}>
+      <div className="container mx-auto px-2 sm:px-4 py-3 max-w-3xl flex flex-col" style={{ height: "calc(100dvh - 56px - 56px)" }}>
         <div className="flex flex-col h-full gap-3">
           {/* Back link */}
           <Link href="/chat" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit">

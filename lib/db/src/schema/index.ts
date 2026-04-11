@@ -7,3 +7,5 @@ export * from "./orders";
 export * from "./official-prices";
 export * from "./transport-rates";
 export * from "./price-audit-log";
+export * from "./tracking-logs";
+export * from "./payment-logs";

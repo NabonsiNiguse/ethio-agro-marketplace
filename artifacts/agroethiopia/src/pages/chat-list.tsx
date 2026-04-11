@@ -51,7 +51,7 @@ export default function ChatList() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
+      <div className="container mx-auto px-4 py-5 max-w-3xl">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
@@ -64,7 +64,7 @@ export default function ChatList() {
             <DialogTrigger asChild>
               <Button size="sm" className="gap-2"><Plus className="h-4 w-4" /> New Chat</Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-sm mx-4">
               <DialogHeader><DialogTitle>Start a conversation</DialogTitle></DialogHeader>
               <form onSubmit={handleCreateRoom} className="space-y-4 pt-2">
                 <div className="space-y-2">

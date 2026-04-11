@@ -20,7 +20,7 @@ export const RegisterBody = zod.object({
   username: zod.string(),
   email: zod.string().email(),
   password: zod.string().min(registerBodyPasswordMin),
-  role: zod.enum(["farmer", "buyer", "transporter"]),
+  role: zod.enum(["farmer", "buyer", "transporter", "admin"]),
   location: zod.string().optional(),
 });
 
@@ -34,7 +34,7 @@ export const LoginResponse = zod.object({
     id: zod.number(),
     username: zod.string(),
     email: zod.string(),
-    role: zod.enum(["farmer", "buyer", "transporter"]),
+    role: zod.enum(["farmer", "buyer", "transporter", "admin"]),
     location: zod.string().nullish(),
     isVerified: zod.boolean(),
     createdAt: zod.coerce.date(),
@@ -64,7 +64,7 @@ export const GetCurrentUserResponse = zod.object({
   id: zod.number(),
   username: zod.string(),
   email: zod.string(),
-  role: zod.enum(["farmer", "buyer", "transporter"]),
+  role: zod.enum(["farmer", "buyer", "transporter", "admin"]),
   location: zod.string().nullish(),
   isVerified: zod.boolean(),
   createdAt: zod.coerce.date(),

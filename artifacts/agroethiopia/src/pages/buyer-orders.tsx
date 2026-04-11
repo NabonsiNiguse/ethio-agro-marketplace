@@ -13,9 +13,9 @@ export default function BuyerOrders() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-5xl">
-        <h1 className="text-3xl font-bold tracking-tight mb-8 flex items-center gap-2">
-          <ShoppingBag className="h-8 w-8 text-primary" />
+      <div className="container mx-auto px-4 py-6 max-w-3xl">
+        <h1 className="text-2xl font-bold tracking-tight mb-6 flex items-center gap-2">
+          <ShoppingBag className="h-6 w-6 text-primary" />
           My Orders
         </h1>
 
@@ -45,40 +45,32 @@ export default function BuyerOrders() {
               >
                 <Link href={`/orders/${order.id}`}>
                   <Card className="hover:border-primary/50 transition-colors cursor-pointer group shadow-sm">
-                    <CardContent className="p-0 flex flex-col sm:flex-row">
-                      <div className="w-full sm:w-48 h-48 sm:h-auto bg-muted relative">
+                    <CardContent className="p-0 flex flex-row">
+                      {/* Thumbnail — fixed small size on mobile */}
+                      <div className="w-24 h-24 sm:w-40 sm:h-auto flex-shrink-0 bg-muted relative">
                         {order.product.imageUrl ? (
-                          <img 
-                            src={order.product.imageUrl} 
-                            alt={order.product.name} 
-                            className="w-full h-full object-cover"
-                          />
+                          <img src={order.product.imageUrl} alt={order.product.name} className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                            No image
-                          </div>
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">No img</div>
                         )}
                       </div>
-                      <div className="p-6 flex-1 flex flex-col justify-between">
+                      <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between min-w-0">
                         <div>
-                          <div className="flex justify-between items-start mb-2">
-                            <h3 className="font-semibold text-xl group-hover:text-primary transition-colors">
+                          <div className="flex justify-between items-start gap-2 mb-1">
+                            <h3 className="font-semibold text-sm sm:text-base line-clamp-1 group-hover:text-primary transition-colors">
                               {order.product.name}
                             </h3>
                             <OrderStatusBadge status={order.status} />
                           </div>
-                          <div className="text-muted-foreground text-sm space-y-1 mb-4">
-                            <p>Order #{order.id} • {format(new Date(order.createdAt), "MMM d, yyyy")}</p>
-                            <p>Farmer: {order.farmer.username}</p>
+                          <div className="text-muted-foreground text-xs space-y-0.5">
+                            <p>#{order.id} · {format(new Date(order.createdAt), "MMM d, yyyy")}</p>
+                            <p className="line-clamp-1">Farmer: {order.farmer.username}</p>
                           </div>
                         </div>
-                        <div className="flex justify-between items-center mt-4 pt-4 border-t">
-                          <div className="font-medium">
-                            <span className="text-muted-foreground mr-2">Total:</span>
-                            {order.totalPrice.toLocaleString()} ETB
-                          </div>
-                          <div className="text-primary flex items-center gap-1 text-sm font-medium">
-                            View Details <ArrowRight className="h-4 w-4" />
+                        <div className="flex justify-between items-center mt-2 pt-2 border-t">
+                          <span className="font-semibold text-sm">{order.totalPrice.toLocaleString()} ETB</span>
+                          <div className="text-primary flex items-center gap-1 text-xs font-medium">
+                            Details <ArrowRight className="h-3.5 w-3.5" />
                           </div>
                         </div>
                       </div>

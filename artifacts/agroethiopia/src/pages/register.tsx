@@ -37,6 +37,7 @@ export default function Register() {
   if (user) {
     if (user.role === "farmer") setLocation("/farmer/dashboard");
     else if (user.role === "transporter") setLocation("/transporter/dashboard");
+    else if (user.role === "admin") setLocation("/admin/dashboard");
     else setLocation("/buyer/dashboard");
     return null;
   }
@@ -64,6 +65,7 @@ export default function Register() {
           });
           if (data.user.role === "farmer") setLocation("/farmer/dashboard");
           else if (data.user.role === "transporter") setLocation("/transporter/dashboard");
+          else if (data.user.role === "admin") setLocation("/admin/dashboard");
           else setLocation("/buyer/dashboard");
         },
         onError: (error) => {

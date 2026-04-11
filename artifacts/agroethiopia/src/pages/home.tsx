@@ -68,7 +68,7 @@ export default function Home() {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative overflow-hidden py-20 md:py-28">
+      <section className="relative overflow-hidden py-14 md:py-28">
         {/* Background image — full opacity, darkened with overlay */}
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -82,7 +82,7 @@ export default function Home() {
             <Badge className="bg-primary/90 text-primary-foreground border-none px-3 py-1 text-sm">
               🌾 Ethiopia's Agricultural Marketplace
             </Badge>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white leading-tight">
+            <h1 className="text-3xl md:text-6xl font-bold tracking-tight text-white leading-tight">
               Direct from the <span className="text-green-400">Highlands</span> to you.
             </h1>
             <p className="text-lg text-white/80 leading-relaxed">

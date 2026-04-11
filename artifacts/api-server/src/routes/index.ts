@@ -6,6 +6,9 @@ import chatRouter from "./chat";
 import ordersRouter from "./orders";
 import usersRouter from "./users";
 import pricesRouter from "./prices";
+import trackingRouter from "./tracking";
+import paymentsRouter from "./payments";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -16,5 +19,8 @@ router.use(chatRouter);
 router.use(ordersRouter);
 router.use(usersRouter);
 router.use(pricesRouter);
+router.use(trackingRouter);
+router.use(paymentsRouter);
+router.use(adminRouter);
 
 export default router;

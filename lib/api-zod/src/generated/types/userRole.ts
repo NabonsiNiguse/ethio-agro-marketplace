@@ -12,4 +12,5 @@ export const UserRole = {
   farmer: "farmer",
   buyer: "buyer",
   transporter: "transporter",
+  admin: "admin",
 } as const;
